@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shobharaj — System Administrator Field Guide | Edgemap</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #161d2e;
+    --border: #1e2d45;
+    --accent: #00c6ff;
+    --accent2: #ff6b35;
+    --accent3: #39d353;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --warning: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    padding: 80px 60px 60px;
+    background: linear-gradient(135deg, #0a0e1a 0%, #0d1f3c 50%, #091628 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,198,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  header::after {
+    content: 'SYSADMIN';
+    position: absolute;
+    right: 40px; bottom: -20px;
+    font-family: 'Syne', sans-serif;
+    font-size: 120px;
+    font-weight: 800;
+    color: rgba(0,198,255,0.04);
+    letter-spacing: -4px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .header-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid rgba(0,198,255,0.3);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 32px;
+    max-width: 500px;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .meta-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .meta-pill.active { color: var(--accent3); border-color: rgba(57,211,83,0.3); background: rgba(57,211,83,0.05); }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  nav::-webkit-scrollbar { display: none; }
+
+  nav a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 16px 20px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* LAYOUT */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+
+  section { margin-bottom: 80px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid rgba(0,198,255,0.3);
+    padding: 4px 10px;
+    border-radius: 2px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  /* CARDS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    header { padding: 50px 24px 40px; }
+    main { padding: 40px 20px; }
+    nav { padding: 0 16px; }
+    h1 { font-size: 28px; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card:hover { border-color: rgba(0,198,255,0.3); transform: translateY(-2px); }
+
+  .card-accent-top {
+    position: absolute;
+    top: 0; left: 24px;
+    width: 40px; height: 2px;
+  }
+
+  .card.blue .card-accent-top { background: var(--accent); }
+  .card.orange .card-accent-top { background: var(--accent2); }
+  .card.green .card-accent-top { background: var(--accent3); }
+  .card.yellow .card-accent-top { background: var(--warning); }
+
+  .card-icon {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .copy-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #cdd6f4;
+  }
+
+  .kw { color: #89b4fa; }
+  .str { color: #a6e3a1; }
+  .cm { color: #585b70; font-style: italic; }
+  .val { color: #fab387; }
+  .cmd { color: #f38ba8; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .checklist li:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 18px; height: 18px;
+    min-width: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 11px;
+  }
+
+  .checklist li.done .check-box {
+    background: var(--accent3);
+    border-color: var(--accent3);
+    color: #000;
+  }
+
+  .checklist li.done .check-text { text-decoration: line-through; color: var(--muted); }
+
+  .check-text { font-size: 14px; }
+  .check-sub { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 32px; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 8px; bottom: 8px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 32px;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -28px; top: 8px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .timeline-week {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .timeline-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .timeline-body { color: var(--muted); font-size: 14px; }
+
+  /* ALERT BOXES */
+  .alert {
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+
+  .alert.info { background: rgba(0,198,255,0.06); border-color: var(--accent); color: #94d3ec; }
+  .alert.warning { background: rgba(251,191,36,0.06); border-color: var(--warning); color: #d4a017; }
+  .alert.danger { background: rgba(255,107,53,0.06); border-color: var(--accent2); color: #d4795a; }
+  .alert.success { background: rgba(57,211,83,0.06); border-color: var(--accent3); color: #5db870; }
+
+  .alert strong { color: inherit; font-weight: 600; }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 16px 0;
+  }
+
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* PROGRESS */
+  .skill-row {
+    margin-bottom: 16px;
+  }
+
+  .skill-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .skill-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .skill-fill {
+    height: 100%;
+    border-radius: 2px;
+    animation: fillBar 1.5s ease-out forwards;
+    transform-origin: left;
+  }
+
+  @keyframes fillBar {
+    from { width: 0; }
+  }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .tag.blue { background: rgba(0,198,255,0.1); color: var(--accent); border: 1px solid rgba(0,198,255,0.2); }
+  .tag.orange { background: rgba(255,107,53,0.1); color: var(--accent2); border: 1px solid rgba(255,107,53,0.2); }
+  .tag.green { background: rgba(57,211,83,0.1); color: var(--accent3); border: 1px solid rgba(57,211,83,0.2); }
+  .tag.yellow { background: rgba(251,191,36,0.1); color: var(--warning); border: 1px solid rgba(251,191,36,0.2); }
+
+  /* SOPHOS SPECIFIC */
+  .sophos-banner {
+    background: linear-gradient(135deg, rgba(0,198,255,0.08), rgba(255,107,53,0.05));
+    border: 1px solid rgba(0,198,255,0.2);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .sophos-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulse 2s infinite;
+    min-width: 10px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .progress-tracker {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  #progress-count { color: var(--accent3); }
+
+  .big-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  #big-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 3px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">CONFIDENTIAL FIELD GUIDE · SHOBHARAJ H L</div>
+  <h1>System Administrator<br><span>Survival Guide</span></h1>
+  <p class="subtitle">Edgemap Softwares Pvt. Ltd. · Complete preparation from Day 0 to Month 3</p>
+  <div class="meta-row">
+    <span class="meta-pill active">● ACTIVE ROLE</span>
+    <span class="meta-pill">Sophos Firewall</span>
+    <span class="meta-pill">Windows Server</span>
+    <span class="meta-pill">SQL + IIS</span>
+    <span class="meta-pill">GIS Infrastructure</span>
+  </div>
+</header>
+
+<nav id="nav">
+  <a href="#mindset" class="active">MINDSET</a>
+  <a href="#week1">WEEK 1</a>
+  <a href="#firewall">SOPHOS</a>
+  <a href="#servers">SERVERS</a>
+  <a href="#daily">DAILY OPS</a>
+  <a href="#docs">DOCS</a>
+  <a href="#sql">SQL</a>
+  <a href="#communication">COMMS</a>
+  <a href="#skills">SKILLS MAP</a>
+</nav>
+
+<main>
+
+  <!-- PROGRESS TRACKER -->
+  <div class="progress-tracker fade-in" id="pt">
+    <div class="progress-label">
+      <span>ONBOARDING CHECKLIST PROGRESS</span>
+      <span><span id="progress-count">0</span> / <span id="progress-total">0</span> tasks done</span>
+    </div>
+    <div class="big-bar"><div id="big-fill"></div></div>
+  </div>
+
+  <!-- MINDSET -->
+  <section id="mindset" class="fade-in">
+    <div class="section-header">
+      <span class="section-number">01</span>
+      <h2>The Sysadmin Mindset</h2>
+    </div>
+
+    <div class="alert warning">
+      <strong>⚡ The Reality:</strong> You're 22, with ~13 months of L1/L2 support experience stepping into a full Sysadmin role. The gap exists. What separates good sysadmins isn't knowing everything — it's staying calm, finding answers fast, and never bluffing.
+    </div>
+
+    <div class="grid-3" style="margin-top:24px;">
+      <div class="card blue">
+        <div class="card-accent-top"></div>
+        <div class="card-icon">🧠</div>
+        <h3>Own the Unknown</h3>
+        <p>When asked something you don't know: "Let me verify that and come back to you." Then actually do it. Never guess aloud in front of users or management.</p>
+      </div>
+      <div class="card orange">
+        <div class="card-accent-top"></div>
+        <div class="card-icon">🔒</div>
+        <h3>Document Everything</h3>
+        <p>Every config change, every fix, every upgrade — write it down. This protects you legally, helps your future self, and builds trust with management.</p>
+      </div>
+      <div class="card green">
+        <div class="card-accent-top"></div>
+        <div class="card-icon">🎯</div>
+        <h3>Verify Before Touching</h3>
+        <p>Especially on firewall and production servers: always take a backup/snapshot BEFORE making any change. No exceptions, ever.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div class="card-icon">💬</div>
+      <h3>The One Phrase That Saves Everything</h3>
+      <p style="font-size:16px; color: var(--text);">When anything breaks and people panic, say this:</p>
+      <div class="code-block" style="margin-top:12px;">
+        <pre style="color: var(--accent); font-size:14px;">"I'm aware of the issue. Let me investigate and give you an update in 15 minutes."</pre>
+      </div>
+      <p>Then go actually fix it. This single sentence stops escalation 90% of the time. Never say "I don't know" and walk away.</p>
+    </div>
+  </section>
+
+  <!-- WEEK 1 -->
+  <section id="week1" class="fade-in">
+    <div class="section-header">
+      <span class="section-number">02</span>
+      <h2>First 30 Days Roadmap</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-week">DAYS 1–3 · LISTEN MODE</div>
+        <div class="timeline-title">Observe, Map, Don't Touch</div>
+        <div class="timeline-body">
+          Shadow current setup. Don't make any config changes. Ask for the existing network diagram (if none exists, you'll create one). Identify: how many servers, what roles, what IP scheme, where are the backups stored, what firewall brand/model.
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-week">DAYS 4–7 · AUDIT MODE</div>
+        <div class="timeline-title">Document What Exists</div>
+        <div class="timeline-body">
+          Create your own asset register (servers, switches, UPS, printers, licenses). Check all backup jobs — are they actually running? Check antivirus update status on all machines. Understand the Admin Daily Checklist they follow and get a copy.
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-week">WEEK 2–3 · OWNERSHIP</div>
+        <div class="timeline-title">Take the Wheel Gradually</div>
+        <div class="timeline-body">
+          Start handling helpdesk tickets solo. Do user account operations in AD confidently (you already know this from previous role). Study their Sophos firewall rules — just read, don't change yet. Set up your documentation folder structure.
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-week">WEEK 4 · INITIATIVE</div>
+        <div class="timeline-title">Show You're Strategic</div>
+        <div class="timeline-body">
+          Present one finding to your manager: e.g., "Backup verification was not being tested — I've added a weekly restore test." Do your first full inventory audit. Start learning Sophos XG/SFOS admin UI actively.
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px; margin-bottom:16px;">Day 1 Checklist</h3>
+    <ul class="checklist" id="day1-list">
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Ask for network topology / IP scheme document<span class="check-sub">If none exists, this becomes your first deliverable</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Find out Sophos model and current firmware version<span class="check-sub">Login: typically 192.168.1.1 or 10.0.0.1 — ask someone</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Identify all Windows Server names, roles, IP addresses<span class="check-sub">DC, File Server, Mail Server, SQL Server — list them all</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Locate backup storage — NAS, external HDD, or cloud<span class="check-sub">Ask: "When was the last successful restore test?"</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Get admin credentials stored securely (password manager)<span class="check-sub">Never store passwords in plain text Notepad files</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Introduce yourself to every department head<span class="check-sub">GIS team, cartography, mechanical, admin — know their names</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Find out: who are the VPN users and what do they access?<span class="check-sub">Critical for Sophos VPN config understanding</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Locate the existing Admin Daily Checklist document<span class="check-sub">If none: you'll create one in Week 2</span></div></li>
+    </ul>
+  </section>
+
+  <!-- SOPHOS FIREWALL -->
+  <section id="firewall" class="fade-in">
+    <div class="section-header">
+      <span class="section-number">03</span>
+      <h2>Sophos Firewall — Complete Guide</h2>
+    </div>
+
+    <div class="sophos-banner">
+      <div class="sophos-dot"></div>
+      <div>
+        <strong style="color: var(--text);">Sophos XG / SFOS</strong>
+        <span style="color: var(--muted); font-size: 13px; margin-left: 12px;">This is your highest-risk area. A wrong rule = company-wide outage. Always backup before changes.</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h3>Admin Login</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">SOPHOS · ACCESS</span></div>
+          <pre><span class="cm"># Default Admin UI URL</span>
+https://<span class="val">192.168.1.1</span>:4444
+<span class="cm"># or</span>
+https://<span class="val">172.16.0.1</span>:4444
+
+<span class="cm"># Default credentials (change immediately!)</span>
+Username: <span class="str">admin</span>
+Password: <span class="str">admin</span></pre>
+        </div>
+
+        <h3 style="margin-top:20px;">Taking a Backup (DO THIS FIRST)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">BACKUP PROCEDURE</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <pre><span class="cm">1. Login to Sophos Admin UI</span>
+<span class="cm">2. Go to: Backup & Firmware → Backup & Restore</span>
+<span class="cm">3. Click "Download Backup"</span>
+<span class="cm">4. Set encryption password (SAVE THIS)</span>
+<span class="cm">5. Store .tar file with date in filename:</span>
+   sophos_backup_<span class="val">YYYYMMDD</span>.tar
+
+<span class="cm"># Always backup BEFORE any firewall change</span>
+<span class="cm"># Backup schedule: Every Friday + before changes</span></pre>
+        </div>
+      </div>
+
+      <div>
+        <h3>Firewall Rules — Key Concepts</h3>
+        <table>
+          <tr><th>CONCEPT</th><th>WHAT IT MEANS</th></tr>
+          <tr><td><span class="tag blue">Access Rules</span></td><td>Allow/deny traffic between zones (LAN → WAN, etc.)</td></tr>
+          <tr><td><span class="tag orange">NAT Policy</span></td><td>Maps internal IPs to public IPs (DNAT for servers)</td></tr>
+          <tr><td><span class="tag green">Address Object</span></td><td>Named IP/range you reuse in rules (e.g., "SQL-Server")</td></tr>
+          <tr><td><span class="tag yellow">Web Filter</span></td><td>Block/allow websites by category or URL</td></tr>
+          <tr><td><span class="tag blue">SSL VPN</span></td><td>Remote access VPN for work-from-home users</td></tr>
+        </table>
+
+        <div class="alert info" style="margin-top:16px;">
+          <strong>Rule of Rules:</strong> Sophos processes rules top-to-bottom. Specific rules must be ABOVE general rules. A "Block All" at the top breaks everything.
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px;">VPN User Setup (SSL VPN)</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">SOPHOS · SSL VPN SETUP</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+      <pre><span class="cm">Step 1: Create the VPN Policy</span>
+  VPN → SSL VPN (Remote Access) → Add
+  - Name: <span class="str">"Remote_Staff_VPN"</span>
+  - IP lease range: <span class="val">10.100.0.0/24</span> (separate from LAN)
+  - Permitted network resources: Select internal server IPs
+
+<span class="cm">Step 2: Create/Assign User</span>
+  Authentication → Users → Add user
+  - Assign user to group with VPN policy attached
+
+<span class="cm">Step 3: Share VPN Client</span>
+  User downloads Sophos Connect client from:
+  https://<span class="val">YOUR_FIREWALL_IP</span>:8443
+  (Login with AD credentials or local Sophos user)</pre>
+    </div>
+
+    <h3 style="margin-top:24px;">Website Blocking</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">SOPHOS · WEB FILTERING</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+      <pre><span class="cm"># Block by Category (e.g., Social Media, Gaming)</span>
+Web → Policies → Add Policy
+  - Add category: Social Networking, Gaming, etc.
+  - Action: Block
+
+<span class="cm"># Block specific website</span>
+Web → URL Groups → Add
+  Name: <span class="str">"Blocked_Sites"</span>
+  URLs: <span class="val">youtube.com, facebook.com</span>
+
+<span class="cm"># Apply to Firewall Rule</span>
+Firewall → Rules → Edit LAN→WAN rule
+  Web policy: Select your created policy
+
+<span class="cm"># Block specific user only (User-based policy)</span>
+  Assign different web policy to that user's group</pre>
+    </div>
+
+    <h3 style="margin-top:24px;">NAT Policy (Publishing Internal Server)</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">SOPHOS · DNAT (Port Forwarding)</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+      <pre><span class="cm"># Example: Expose internal web server port 80</span>
+Rules and Policies → NAT Rules → Add NAT Rule
+  - Rule type: <span class="str">DNAT (Destination NAT)</span>
+  - Original destination: <span class="val">YOUR_PUBLIC_IP</span>
+  - Original service: <span class="val">HTTP (port 80)</span>
+  - Translated destination: <span class="val">192.168.1.100</span> (internal server)
+  - Translated service: <span class="val">HTTP (port 80)</span>
+
+<span class="cm"># Also create a matching Firewall Rule to ALLOW traffic</span>
+<span class="cm"># NAT alone doesn't allow — firewall rule must also permit</span></pre>
+    </div>
+  </section>
+
+  <!-- SERVERS -->
+  <section id="servers" class="fade-in">
+    <div class="section-header">
+      <span class="section-number">04</span>
+      <h2>Windows Server &amp; Active Directory</h2>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h3>Active Directory — Daily Tasks</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">AD · USER MANAGEMENT</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <pre><span class="cm"># Unlock user account (PowerShell)</span>
+<span class="kw">Unlock-ADAccount</span> -Identity <span class="str">"username"</span>
+
+<span class="cm"># Reset password</span>
+<span class="kw">Set-ADAccountPassword</span> -Identity <span class="str">"username"</span> `
+  -NewPassword (<span class="kw">ConvertTo-SecureString</span> <span class="str">"NewPass@123"</span> `
+  -AsPlainText -Force)
+
+<span class="cm"># Force password change on next login</span>
+<span class="kw">Set-ADUser</span> -Identity <span class="str">"username"</span> `
+  -ChangePasswordAtLogon <span class="val">$true</span>
+
+<span class="cm"># Find locked accounts</span>
+<span class="kw">Search-ADAccount</span> -LockedOut | <span class="kw">Select</span> Name, SamAccountName
+
+<span class="cm"># Create new user</span>
+<span class="kw">New-ADUser</span> -Name <span class="str">"John Doe"</span> `
+  -GivenName <span class="str">"John"</span> -Surname <span class="str">"Doe"</span> `
+  -SamAccountName <span class="str">"jdoe"</span> `
+  -UserPrincipalName <span class="str">"jdoe@edgemapgis.com"</span> `
+  -Path <span class="str">"OU=Staff,DC=edgemapgis,DC=com"</span> `
+  -AccountPassword (<span class="kw">ConvertTo-SecureString</span> <span class="str">"Welcome@1"</span> -AsPlainText -Force) `
+  -Enabled <span class="val">$true</span></pre>
+        </div>
+      </div>
+
+      <div>
+        <h3>DNS Troubleshooting</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">DNS · COMMON FIXES</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <pre><span class="cm"># Most "internet not working" = DNS issue</span>
+
+<span class="cm"># Test if DNS is working</span>
+nslookup google.com <span class="val">8.8.8.8</span>
+nslookup google.com <span class="val">YOUR_DC_IP</span>
+
+<span class="cm"># Flush DNS cache on client</span>
+ipconfig /flushdns
+
+<span class="cm"># Register machine in DNS</span>
+ipconfig /registerdns
+
+<span class="cm"># Check DNS service on server</span>
+<span class="kw">Get-Service</span> -Name DNS
+<span class="kw">Restart-Service</span> -Name DNS
+
+<span class="cm"># Clear DNS server cache</span>
+<span class="kw">Clear-DnsServerCache</span></pre>
+        </div>
+
+        <h3 style="margin-top:20px;">DHCP Management</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">DHCP</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <pre><span class="cm"># View active leases</span>
+<span class="kw">Get-DhcpServerv4Lease</span> -ScopeId <span class="val">192.168.1.0</span>
+
+<span class="cm"># Create static reservation for a device</span>
+<span class="kw">Add-DhcpServerv4Reservation</span> `
+  -ScopeId <span class="val">192.168.1.0</span> `
+  -IPAddress <span class="val">192.168.1.50</span> `
+  -ClientId <span class="str">"AA-BB-CC-DD-EE-FF"</span> `
+  -Description <span class="str">"GIS Workstation 1"</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px;">IIS — Web &amp; FTP Server</h3>
+    <div class="alert info">
+      <strong>Edgemap Context:</strong> They run a client portal at projectstatus.edgemapgis.com:83 — this is IIS hosted. You will manage this. FTP is used for GIS project file delivery to clients.
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">IIS · SETUP &amp; FTP</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+      <pre><span class="cm"># Install IIS with management tools (PowerShell)</span>
+<span class="kw">Install-WindowsFeature</span> Web-Server, Web-Mgmt-Console, Web-FTP-Server
+
+<span class="cm"># Open IIS Manager</span>
+<span class="cmd">inetmgr</span>
+
+<span class="cm"># Create FTP Site for client</span>
+<span class="cm"># 1. IIS Manager → Sites → Add FTP Site</span>
+<span class="cm"># 2. Set root folder: C:\FTP\ClientName</span>
+<span class="cm"># 3. Binding: Port 21, No SSL (or require SSL for security)</span>
+<span class="cm"># 4. Authentication: Basic, Authorization: specific user</span>
+
+<span class="cm"># Check if port 80/443/83 is in use</span>
+netstat -ano | findstr :<span class="val">83</span>
+
+<span class="cm"># Restart IIS</span>
+<span class="cmd">iisreset</span></pre>
+    </div>
+
+    <h3 style="margin-top:28px;">Server Backup Strategy</h3>
+    <div class="grid-3">
+      <div class="card blue">
+        <div class="card-accent-top"></div>
+        <div class="card-icon">📅</div>
+        <h3>Daily</h3>
+        <p>Incremental backup of changed files. SQL transaction log backup. Check backup completion emails/logs.</p>
+      </div>
+      <div class="card orange">
+        <div class="card-accent-top"></div>
+        <div class="card-icon">📅</div>
+        <h3>Weekly</h3>
+        <p>Full system state backup. Verify at least one restore. Rotate offsite copy (USB or cloud).</p>
+      </div>
+      <div class="card green">
+        <div class="card-accent-top"></div>
+        <div class="card-icon">📅</div>
+        <h3>Monthly</h3>
+        <p>Full bare-metal backup of all servers. Archive to cold storage. Update asset register.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAILY OPS -->
+  <section id="daily" class="fade-in">
+    <div class="section-header">
+      <span class="section-number">05</span>
+      <h2>Admin Daily Checklist</h2>
+    </div>
+
+    <p style="color: var(--muted); margin-bottom:24px;">This is what you check every single morning before responding to any tickets. Builds reliability and trust with management.</p>
+
+    <ul class="checklist" id="daily-list">
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Check all server event logs for errors (Event Viewer → Windows Logs → System &amp; Application)<span class="check-sub">Red errors = investigate. Yellow warnings = note and monitor.</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Verify last night's backup completed successfully<span class="check-sub">Check backup software logs or email alerts</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Update antivirus definitions on all endpoints<span class="check-sub">ESET/Symantec/Kaspersky — open console, trigger manual update</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Check disk space on all servers<span class="check-sub">Alert threshold: 80% usage. Critical: 90%. GIS files eat storage fast.</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Check Sophos firewall dashboard for alerts or blocked threats<span class="check-sub">Dashboard → System → Active Threats</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Verify internet connectivity and VPN service is up<span class="check-sub">Ping external: ping 8.8.8.8 — check VPN user connections in Sophos</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Check UPS battery status on all devices<span class="check-sub">APC / Numeric Power UPS — check front panel or management card</span></div></li>
+      <li onclick="toggle(this)"><span class="check-box">✓</span><div class="check-text">Review any open helpdesk tickets from previous day<span class="check-sub">Update status, escalate or close resolved ones</span></div></li>
+    </ul>
+  </section>
+
+  <!-- DOCUMENTATION -->
+  <section id="docs" class="fade-in">
+    <div class="section-header">
+      <span class="section-number">06</span>
+      <h2>How to Make Documents</h2>
+    </div>
+
+    <div class="alert success">
+      <strong>Your Superpower:</strong> Most IT guys at small companies document nothing. If you document everything, you become irreplaceable AND trusted by management. It takes 10 extra minutes — it's always worth it.
+    </div>
+
+    <h3 style="margin-top:28px; margin-bottom:16px;">Document Templates You Must Create</h3>
+
+    <table>
+      <tr><th>DOCUMENT</th><th>WHAT IT CONTAINS</th><th>WHEN TO UPDATE</th></tr>
+      <tr>
+        <td><span class="tag blue">Network Map</span></td>
+        <td>All server IPs, switch ports, VLAN setup, internet link provider (Airtel)</td>
+        <td>Every time IP or hardware changes</td>
+      </tr>
+      <tr>
+        <td><span class="tag green">Asset Register</span></td>
+        <td>All hardware: Serial numbers, purchase dates, warranties, assigned users</td>
+        <td>Every 45 days (as per JD) + any purchase</td>
+      </tr>
+      <tr>
+        <td><span class="tag orange">Change Log</span></td>
+        <td>Date, what was changed, why, who approved, rollback steps</td>
+        <td>Every single config change</td>
+      </tr>
+      <tr>
+        <td><span class="tag yellow">SOP (Run Book)</span></td>
+        <td>Step-by-step procedures for common tasks: add user, VPN setup, backup restore</td>
+        <td>Monthly review</td>
+      </tr>
+      <tr>
+        <td><span class="tag blue">Incident Log</span></td>
+        <td>Date, problem description, root cause, fix applied, prevention</td>
+        <td>Every incident/outage</td>
+      </tr>
+      <tr>
+        <td><span class="tag green">License Register</span></td>
+        <td>All software licenses, keys, expiry dates, vendor contact</td>
+        <td>On every purchase or renewal</td>
+      </tr>
+    </table>
+
+    <h3 style="margin-top:32px;">Change Request Template</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">TEMPLATE · CHANGE REQUEST EMAIL</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+      <pre><span class="str">Subject: [CHANGE REQUEST] - [Short Description] - [Date]</span>
+
+Hi [Manager Name],
+
+I am planning to make the following infrastructure change:
+
+<span class="kw">CHANGE DETAILS</span>
+- What:    [e.g., Add firewall rule to allow FTP from client IP]
+- When:    [Date & Time, preferably off-hours]
+- Why:     [Business reason]
+- Systems: [Affected systems - Sophos Firewall]
+
+<span class="kw">RISK</span>
+- Impact if change fails: [e.g., FTP inaccessible to that client]
+- Rollback plan: [Restore previous firewall backup from MM/DD]
+
+<span class="kw">BACKUP STATUS</span>
+- Backup taken on: [Date & time of latest backup]
+
+Kindly approve or advise.
+
+Regards,
+Shobharaj H L | System Administrator
+Edgemap Softwares Pvt. Ltd.</pre>
+    </div>
+  </section>
+
+  <!-- SQL -->
+  <section id="sql" class="fade-in">
+    <div class="section-header">
+      <span class="section-number">07</span>
+      <h2>SQL Server Basics</h2>
+    </div>
+
+    <div class="alert warning">
+      <strong>Your Level:</strong> You don't need to be a DBA. You need to know: backup/restore, check health, restart services. GIS databases can be large — always check space before any operation.
+    </div>
+
+    <div class="grid-2" style="margin-top:24px;">
+      <div>
+        <h3>Essential SQL Admin Commands</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">SQL SERVER · HEALTH CHECK</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <pre><span class="cm">-- Check all databases and their status</span>
+<span class="kw">SELECT</span> name, state_desc, recovery_model_desc
+<span class="kw">FROM</span> sys.databases;
+
+<span class="cm">-- Check database sizes</span>
+<span class="kw">SELECT</span> 
+  DB_NAME(database_id) <span class="kw">AS</span> DBName,
+  <span class="kw">SUM</span>(size * <span class="val">8</span> / <span class="val">1024</span>) <span class="kw">AS</span> SizeMB
+<span class="kw">FROM</span> sys.master_files
+<span class="kw">GROUP BY</span> database_id;
+
+<span class="cm">-- Check running processes</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> sys.dm_exec_requests
+<span class="kw">WHERE</span> status = <span class="str">'running'</span>;</pre>
+        </div>
+      </div>
+
+      <div>
+        <h3>Backup &amp; Restore</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">SQL SERVER · BACKUP</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <pre><span class="cm">-- Full database backup</span>
+<span class="kw">BACKUP DATABASE</span> [EdgemapGIS]
+<span class="kw">TO DISK</span> = <span class="str">'D:\Backups\EdgemapGIS_20250401.bak'</span>
+<span class="kw">WITH</span> COMPRESSION, STATS = <span class="val">10</span>;
+
+<span class="cm">-- Restore database</span>
+<span class="kw">RESTORE DATABASE</span> [EdgemapGIS]
+<span class="kw">FROM DISK</span> = <span class="str">'D:\Backups\EdgemapGIS_20250401.bak'</span>
+<span class="kw">WITH</span> REPLACE, RECOVERY;
+
+<span class="cm">-- Check backup history</span>
+<span class="kw">SELECT TOP 10</span> database_name, backup_finish_date, type
+<span class="kw">FROM</span> msdb.dbo.backupset
+<span class="kw">ORDER BY</span> backup_finish_date <span class="kw">DESC</span>;</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNICATION -->
+  <section id="communication" class="fade-in">
+    <div class="section-header">
+      <span class="section-number">08</span>
+      <h2>Professional Communication</h2>
+    </div>
+
+    <p style="color: var(--muted); margin-bottom:24px;">Edgemap works with international clients (Europe, US). Your emails represent the company. Keep them short, professional, and action-oriented.</p>
+
+    <div class="grid-2">
+      <div>
+        <h3>Client Issue Response Template</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">EMAIL · CLIENT ISSUE RESPONSE</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <pre><span class="str">Subject: RE: [Issue Description] — Edgemap IT Support</span>
+
+Dear [Name],
+
+Thank you for reaching out.
+
+We have received your report regarding [brief issue description] 
+and are currently investigating.
+
+<span class="kw">Current Status:</span> Under investigation
+<span class="kw">Priority:</span> High / Medium / Low
+<span class="kw">Expected Resolution:</span> Within [X hours/by time]
+
+I will provide an update by [specific time].
+
+Please do not hesitate to contact us if you have 
+any further questions.
+
+Best regards,
+Shobharaj H L
+System Administrator | Edgemap Softwares Pvt. Ltd.
+Tel: +91-XXXXXXXXXX</pre>
+        </div>
+      </div>
+
+      <div>
+        <h3>Incident Resolved Template</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">EMAIL · RESOLUTION NOTICE</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+          <pre><span class="str">Subject: RESOLVED: [Issue Description]</span>
+
+Dear [Name],
+
+The issue you reported has been resolved.
+
+<span class="kw">Issue:</span>       [Brief description]
+<span class="kw">Root Cause:</span>  [Short explanation]
+<span class="kw">Fix Applied:</span> [What was done]
+<span class="kw">Resolved At:</span> [Date &amp; Time]
+
+Please confirm that everything is working 
+correctly on your end.
+
+We apologize for any inconvenience caused.
+
+Best regards,
+Shobharaj H L
+System Administrator | Edgemap Softwares Pvt. Ltd.</pre>
+        </div>
+
+        <div class="alert info" style="margin-top:16px;">
+          <strong>Communication Rule:</strong> Acknowledge within 1 hour. Update every 2 hours for ongoing issues. Close with a resolution summary. Never go silent.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS MAP -->
+  <section id="skills" class="fade-in">
+    <div class="section-header">
+      <span class="section-number">09</span>
+      <h2>Your Skills Gap Map</h2>
+    </div>
+
+    <p style="color: var(--muted); margin-bottom:28px;">Honest assessment based on your resume vs. what this role needs. Focus on gaps 1–3 in the first 3 months.</p>
+
+    <div class="grid-2">
+      <div>
+        <h3 style="margin-bottom:20px; color: var(--accent3);">Already Strong ✓</h3>
+        <div class="skill-row"><div class="skill-label"><span>Active Directory (User Mgmt)</span><span style="color:var(--accent3)">85%</span></div><div class="skill-bar"><div class="skill-fill" style="width:85%; background: var(--accent3)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>Windows Troubleshooting</span><span style="color:var(--accent3)">80%</span></div><div class="skill-bar"><div class="skill-fill" style="width:80%; background: var(--accent3)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>Antivirus &amp; Endpoint Security</span><span style="color:var(--accent3)">80%</span></div><div class="skill-bar"><div class="skill-fill" style="width:80%; background: var(--accent3)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>MS Outlook / Email Config</span><span style="color:var(--accent3)">75%</span></div><div class="skill-bar"><div class="skill-fill" style="width:75%; background: var(--accent3)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>Hardware Troubleshooting</span><span style="color:var(--accent3)">75%</span></div><div class="skill-bar"><div class="skill-fill" style="width:75%; background: var(--accent3)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>Network Basics (IP/DNS/DHCP)</span><span style="color:var(--accent3)">65%</span></div><div class="skill-bar"><div class="skill-fill" style="width:65%; background: var(--accent3)"></div></div></div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom:20px; color: var(--accent2);">Build These Fast ⚡</h3>
+        <div class="skill-row"><div class="skill-label"><span>Sophos Firewall Admin</span><span style="color:var(--accent2)">25%</span></div><div class="skill-bar"><div class="skill-fill" style="width:25%; background: var(--accent2)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>Windows Server (DC/DNS/DHCP)</span><span style="color:var(--accent2)">35%</span></div><div class="skill-bar"><div class="skill-fill" style="width:35%; background: var(--accent2)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>SQL Server SSMS + Backup</span><span style="color:var(--accent2)">20%</span></div><div class="skill-bar"><div class="skill-fill" style="width:20%; background: var(--accent2)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>IIS Web/FTP Config</span><span style="color:var(--accent2)">30%</span></div><div class="skill-bar"><div class="skill-fill" style="width:30%; background: var(--accent2)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>PowerShell Scripting</span><span style="color:var(--accent2)">25%</span></div><div class="skill-bar"><div class="skill-fill" style="width:25%; background: var(--accent2)"></div></div></div>
+        <div class="skill-row"><div class="skill-label"><span>Disaster Recovery Planning</span><span style="color:var(--accent2)">20%</span></div><div class="skill-bar"><div class="skill-fill" style="width:20%; background: var(--accent2)"></div></div></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:36px; margin-bottom:16px;">3-Month Learning Sprint</h3>
+    <table>
+      <tr><th>MONTH</th><th>FOCUS</th><th>RESOURCE</th><th>GOAL</th></tr>
+      <tr>
+        <td><span class="tag blue">Month 1</span></td>
+        <td>Sophos Firewall deep dive</td>
+        <td>Sophos Docs + YouTube "Sophos XG tutorial"</td>
+        <td>Independently handle all firewall tasks</td>
+      </tr>
+      <tr>
+        <td><span class="tag orange">Month 2</span></td>
+        <td>Windows Server 2016 + IIS + SQL</td>
+        <td>Microsoft Learn (free) — AZ-800 prep path</td>
+        <td>Manage AD, IIS, and SQL backups confidently</td>
+      </tr>
+      <tr>
+        <td><span class="tag green">Month 3</span></td>
+        <td>PowerShell automation + DR plan</td>
+        <td>PowerShell in a Month of Lunches (book)</td>
+        <td>Automate daily checklist tasks with scripts</td>
+      </tr>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  SHOBHARAJ H L · SYSTEM ADMINISTRATOR · EDGEMAP SOFTWARES PVT. LTD. · FIELD GUIDE v1.0 · 2025
+</footer>
+
+<script>
+  // CHECKLIST TOGGLE
+  function toggle(el) {
+    el.classList.toggle('done');
+    updateProgress();
+  }
+
+  // PROGRESS BAR
+  function updateProgress() {
+    const all = document.querySelectorAll('.checklist li');
+    const done = document.querySelectorAll('.checklist li.done');
+    document.getElementById('progress-count').textContent = done.length;
+    document.getElementById('progress-total').textContent = all.length;
+    const pct = all.length ? (done.length / all.length * 100) : 0;
+    document.getElementById('big-fill').style.width = pct + '%';
+  }
+
+  // SET TOTAL ON LOAD
+  window.addEventListener('DOMContentLoaded', () => {
+    const all = document.querySelectorAll('.checklist li');
+    document.getElementById('progress-total').textContent = all.length;
+  });
+
+  // NAV ACTIVE STATE
+  const sections = document.querySelectorAll('section');
+  const navLinks = document.querySelectorAll('nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // FADE IN
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const fadeObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  fadeEls.forEach(el => fadeObs.observe(el));
+
+  // COPY BUTTONS
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'COPIED!';
+      setTimeout(() => btn.textContent = 'COPY', 2000);
+    });
+  }
+</script>
+</body>
+</html>

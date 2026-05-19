@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100-Day Azure Mission — Raj</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #030810;
+    --card: #070f1c;
+    --card2: #0a1628;
+    --border: #112240;
+    --cyan: #00d4ff;
+    --cyan-dim: rgba(0,212,255,0.15);
+    --orange: #ff6b35;
+    --green: #00ff88;
+    --green-dim: rgba(0,255,136,0.1);
+    --purple: #a855f7;
+    --yellow: #ffd700;
+    --text: #cdd6f4;
+    --muted: #6272a4;
+    --danger: #ff5555;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at 20% 0%, rgba(0,212,255,0.04) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 100%, rgba(168,85,247,0.04) 0%, transparent 60%);
+  }
+
+  .mono { font-family: 'Space Mono', monospace; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 32px 24px 0;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .mission-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 5vw, 42px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+  }
+
+  h1 span { color: var(--cyan); }
+
+  .day-counter-wrap {
+    text-align: right;
+  }
+
+  #dayCounter {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 700;
+    color: var(--cyan);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(0,212,255,0.4);
+  }
+
+  .day-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    text-align: right;
+  }
+
+  .start-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .start-row label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  input[type="date"] {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  input[type="date"]:focus { outline: 1px solid var(--cyan); }
+
+  .exam-date-badge {
+    background: rgba(255,107,53,0.15);
+    border: 1px solid rgba(255,107,53,0.4);
+    color: var(--orange);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── PHASE STRIP ── */
+  .phase-strip-wrap {
+    max-width: 1100px;
+    margin: 24px auto 0;
+    padding: 0 24px;
+  }
+
+  .phase-strip {
+    display: flex;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 36px;
+    border: 1px solid var(--border);
+  }
+
+  .phase-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 0.2s;
+    cursor: default;
+    position: relative;
+  }
+
+  .phase-seg.p1 { background: rgba(0,212,255,0.2); color: var(--cyan); flex: 14; }
+  .phase-seg.p2 { background: rgba(168,85,247,0.2); color: var(--purple); flex: 41; }
+  .phase-seg.p3 { background: rgba(0,255,136,0.15); color: var(--green); flex: 25; }
+  .phase-seg.p4 { background: rgba(255,215,0,0.15); color: var(--yellow); flex: 11; }
+  .phase-seg.p5 { background: rgba(255,107,53,0.2); color: var(--orange); flex: 9; }
+
+  .phase-seg.active { box-shadow: inset 0 0 0 2px currentColor; }
+
+  .day-markers {
+    display: flex;
+    margin-top: 4px;
+    padding: 0 1px;
+    position: relative;
+  }
+
+  .day-marker {
+    flex: 1;
+    text-align: center;
+    font-size: 9px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── MAIN GRID ── */
+  main {
+    max-width: 1100px;
+    margin: 28px auto 0;
+    padding: 0 24px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .card.full { grid-column: 1 / -1; }
+
+  .card-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    background: var(--cyan);
+    border-radius: 2px;
+  }
+
+  /* ── PHASE CARDS ── */
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+
+  .phase-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .phase-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .phase-card.p1::before { background: var(--cyan); }
+  .phase-card.p2::before { background: var(--purple); }
+  .phase-card.p3::before { background: var(--green); }
+  .phase-card.p4::before { background: var(--yellow); }
+  .phase-card.p5::before { background: var(--orange); }
+
+  .phase-days {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .phase-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .phase-cert {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  .p1 .phase-cert { background: var(--cyan-dim); color: var(--cyan); }
+  .p2 .phase-cert { background: rgba(168,85,247,0.15); color: var(--purple); }
+  .p3 .phase-cert { background: var(--green-dim); color: var(--green); }
+  .p4 .phase-cert { background: rgba(255,215,0,0.1); color: var(--yellow); }
+  .p5 .phase-cert { background: rgba(255,107,53,0.1); color: var(--orange); }
+
+  /* ── COURSE TRACKER ── */
+  .course-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .course-item:last-child { border-bottom: none; }
+
+  .course-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .course-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .course-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .course-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .bar-cyan { background: linear-gradient(90deg, var(--cyan), #00a8cc); }
+  .bar-purple { background: linear-gradient(90deg, var(--purple), #7c3aed); }
+  .bar-green { background: linear-gradient(90deg, var(--green), #00cc6a); }
+  .bar-orange { background: linear-gradient(90deg, var(--orange), #e55a2b); }
+  .bar-yellow { background: linear-gradient(90deg, var(--yellow), #ccaa00); }
+
+  .phase-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── WEEKLY PLAN TABLE ── */
+  .weeks-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .week-row {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .week-row:hover { border-color: var(--cyan); }
+  .week-row.active-week { border-color: var(--cyan); }
+
+  .week-header {
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .week-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .week-focus {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .week-days {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .week-body {
+    padding: 0 16px 12px;
+    display: none;
+  }
+
+  .week-row.open .week-body { display: block; }
+
+  .week-tasks {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .week-tasks li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .week-tasks li::before {
+    content: '→';
+    color: var(--cyan);
+    font-family: 'Space Mono', monospace;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .week-tasks li.milestone {
+    color: var(--orange);
+    font-weight: 600;
+  }
+
+  .week-tasks li.milestone::before { content: '★'; color: var(--orange); }
+
+  .week-phase-badge {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-left: 8px;
+  }
+
+  /* ── CERT TIMELINE ── */
+  .cert-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    padding-left: 24px;
+  }
+
+  .cert-timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 12px; bottom: 12px;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .cert-node {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 12px 0;
+    position: relative;
+  }
+
+  .cert-dot {
+    position: absolute;
+    left: -24px;
+    top: 14px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    z-index: 1;
+  }
+
+  .cert-dot.done { background: var(--green); border-color: var(--green); }
+  .cert-dot.active { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  .cert-dot.future { background: var(--bg); border-color: var(--muted); }
+
+  .cert-info { flex: 1; }
+
+  .cert-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+
+  .cert-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .cert-salary {
+    font-size: 11px;
+    color: var(--green);
+    margin-top: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── IRON RULES ── */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  @media (max-width: 500px) {
+    .rules-grid { grid-template-columns: 1fr; }
+  }
+
+  .rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .rule-item .rule-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── DAILY LOG ── */
+  .today-card {
+    background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(168,85,247,0.05));
+    border: 1px solid rgba(0,212,255,0.3);
+  }
+
+  .today-phase {
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .today-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .task-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s;
+    user-select: none;
+  }
+
+  .task-check:hover { border-color: var(--cyan); }
+  .task-check.done { opacity: 0.5; text-decoration: line-through; }
+
+  .task-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--cyan);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .task-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .reset-day-btn {
+    margin-top: 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    transition: all 0.15s;
+  }
+
+  .reset-day-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  /* ── MISC ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+  }
+
+  .badge-skip {
+    background: rgba(255,85,85,0.15);
+    color: var(--danger);
+    border: 1px solid rgba(255,85,85,0.3);
+  }
+
+  .badge-focus {
+    background: var(--cyan-dim);
+    color: var(--cyan);
+    border: 1px solid rgba(0,212,255,0.3);
+  }
+
+  .sep { height: 1px; background: var(--border); margin: 8px 0; }
+
+  .accent-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--cyan);
+    line-height: 1;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cyan);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .toggle-week {
+    background: none;
+    border: none;
+    color: var(--cyan);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+    font-family: 'Space Mono', monospace;
+    transition: transform 0.2s;
+  }
+
+  .week-row.open .toggle-week { transform: rotate(90deg); }
+
+  .expand-all-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 10px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 12px;
+    transition: all 0.15s;
+  }
+  .expand-all-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <div>
+      <div class="mission-label">◆ Azure Cloud Mission · Raj</div>
+      <h1>100 Days to a<br><span>Cloud Job</span></h1>
+    </div>
+    <div class="day-counter-wrap">
+      <div id="dayCounter">–</div>
+      <div class="day-label">Days Remaining</div>
+    </div>
+  </div>
+  <div class="start-row">
+    <label class="mono">Mission Start:</label>
+    <input type="date" id="startDate" />
+    <span class="exam-date-badge" id="az900Badge">AZ-900: Day 14</span>
+    <span class="exam-date-badge" id="az104Badge">AZ-104: Day 55</span>
+  </div>
+</header>
+
+<!-- Phase Strip -->
+<div class="phase-strip-wrap">
+  <div class="phase-strip">
+    <div class="phase-seg p1">P1 · AZ-900</div>
+    <div class="phase-seg p2">P2 · AZ-104 + Docker</div>
+    <div class="phase-seg p3">P3 · AKS + DevOps + Terraform</div>
+    <div class="phase-seg p4">P4 · Portfolio</div>
+    <div class="phase-seg p5">P5 · Jobs</div>
+  </div>
+  <div class="day-markers">
+    <div class="day-marker" style="flex:14">D1</div>
+    <div class="day-marker" style="flex:41">D15</div>
+    <div class="day-marker" style="flex:25">D56</div>
+    <div class="day-marker" style="flex:11">D81</div>
+    <div class="day-marker" style="flex:9">D92</div>
+    <div class="day-marker" style="flex:0">D100</div>
+  </div>
+</div>
+
+<main>
+
+  <!-- TODAY CARD -->
+  <div class="card today-card full">
+    <div class="card-title">Today's Mission</div>
+    <div id="todayContent">
+      <div class="today-phase mono" id="todayPhase">Set your start date to activate daily tasks ↑</div>
+      <div class="today-tasks" id="todayTasks"></div>
+      <button class="reset-day-btn" onclick="resetToday()">↺ Reset today's checks</button>
+    </div>
+  </div>
+
+  <!-- PHASES OVERVIEW -->
+  <div class="card full">
+    <div class="card-title">Phase Breakdown</div>
+    <div class="phase-grid">
+      <div class="phase-card p1">
+        <div class="phase-days mono">Days 1 – 14</div>
+        <div class="phase-name">AZ-900 Sprint</div>
+        <div class="phase-cert">🏆 AZ-900 Exam → Day 14</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">Finish the last 14% of Alan Rodrigues' AZ-900 course. Practice tests. Get certified fast.</div>
+      </div>
+      <div class="phase-card p2">
+        <div class="phase-days mono">Days 15 – 55</div>
+        <div class="phase-name">AZ-104 + Docker Core</div>
+        <div class="phase-cert">🏆 AZ-104 Exam → Day 54</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">Complete AZ-104 (from 52%). Parallel: Docker &amp; K8s foundation. AZ-104 is your main career cert.</div>
+      </div>
+      <div class="phase-card p3">
+        <div class="phase-days mono">Days 56 – 80</div>
+        <div class="phase-name">AKS + DevOps + Terraform</div>
+        <div class="phase-cert">⚙ Job-Ready DevOps Skills</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">Finish AKS course (from 61%). Helm. AKS Ingress demos. Build CI/CD pipelines with Terraform.</div>
+      </div>
+      <div class="phase-card p4">
+        <div class="phase-days mono">Days 81 – 91</div>
+        <div class="phase-name">Portfolio Build</div>
+        <div class="phase-cert">📁 2 GitHub Projects Live</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">No new courses. Build 2 solid projects. Polish GitHub + LinkedIn. Write your story.</div>
+      </div>
+      <div class="phase-card p5">
+        <div class="phase-days mono">Days 92 – 100</div>
+        <div class="phase-name">Job Hunt Blitz</div>
+        <div class="phase-cert">🎯 10 Apps/Day</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">Apply aggressively. Mock interviews daily. Target Azure roles at IT services + BFSI.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COURSE TRACKER -->
+  <div class="card">
+    <div class="card-title">Course Tracker — Priority Only</div>
+
+    <div class="course-item">
+      <div class="course-top">
+        <div>
+          <div class="course-name">AZ-900 Azure Fundamentals</div>
+          <div class="course-meta">Alan Rodrigues · Phase 1</div>
+        </div>
+        <div style="text-align:right">
+          <div class="course-pct" style="color:var(--cyan)"><span id="pct-az900">86</span>%</div>
+          <input type="range" min="0" max="100" value="86" step="1" oninput="updateBar('az900',this.value)" style="width:80px;accent-color:var(--cyan)">
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill bar-cyan" id="bar-az900" style="width:86%"></div></div>
+      <div style="font-size:11px;color:var(--green)">✓ 86% done — finish this week and book exam!</div>
+    </div>
+
+    <div class="course-item">
+      <div class="course-top">
+        <div>
+          <div class="course-name">AZ-104 Azure Administrator</div>
+          <div class="course-meta">Alan Rodrigues · Phase 2 (PRIMARY)</div>
+        </div>
+        <div style="text-align:right">
+          <div class="course-pct" style="color:var(--purple)"><span id="pct-az104">52</span>%</div>
+          <input type="range" min="0" max="100" value="52" step="1" oninput="updateBar('az104',this.value)" style="width:80px;accent-color:var(--purple)">
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill bar-purple" id="bar-az104" style="width:52%"></div></div>
+      <div style="font-size:11px;color:var(--muted)">🔑 This cert = enterprise interviews. Must complete.</div>
+    </div>
+
+    <div class="course-item">
+      <div class="course-top">
+        <div>
+          <div class="course-name">Docker &amp; Kubernetes: The Practical Guide</div>
+          <div class="course-meta">Academind (Schwarzmüller) · Phase 2 Parallel</div>
+        </div>
+        <div style="text-align:right">
+          <div class="course-pct" style="color:var(--green)"><span id="pct-docker">5</span>%</div>
+          <input type="range" min="0" max="100" value="5" step="1" oninput="updateBar('docker',this.value)" style="width:80px;accent-color:var(--green)">
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill bar-green" id="bar-docker" style="width:5%"></div></div>
+      <div style="font-size:11px;color:var(--muted)">Do 45 min/evening alongside AZ-104. Covers Docker core + K8s concepts.</div>
+    </div>
+
+    <div class="course-item">
+      <div class="course-top">
+        <div>
+          <div class="course-name">AKS with Azure DevOps &amp; Terraform</div>
+          <div class="course-meta">Kalyan Reddy · Phase 3 (PRIMARY)</div>
+        </div>
+        <div style="text-align:right">
+          <div class="course-pct" style="color:var(--cyan)"><span id="pct-aks">61</span>%</div>
+          <input type="range" min="0" max="100" value="61" step="1" oninput="updateBar('aks',this.value)" style="width:80px;accent-color:var(--cyan)">
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill bar-cyan" id="bar-aks" style="width:61%"></div></div>
+      <div style="font-size:11px;color:var(--muted)">61% done. The CI/CD + Terraform sections are what interviewers ask about.</div>
+    </div>
+
+    <div class="course-item">
+      <div class="course-top">
+        <div>
+          <div class="course-name">Helm Kubernetes Packaging Manager</div>
+          <div class="course-meta">Bharath Thippireddy · Phase 3</div>
+        </div>
+        <div style="text-align:right">
+          <div class="course-pct" style="color:var(--orange)"><span id="pct-helm">0</span>%</div>
+          <input type="range" min="0" max="100" value="0" step="1" oninput="updateBar('helm',this.value)" style="width:80px;accent-color:var(--orange)">
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill bar-orange" id="bar-helm" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted)">Focus only on: charts, values, install/upgrade/rollback, deploying apps on AKS.</div>
+    </div>
+
+    <div class="course-item">
+      <div class="course-top">
+        <div>
+          <div class="course-name">AKS AGIC Ingress: 30 Real-World Demos</div>
+          <div class="course-meta">Kalyan Reddy · Phase 3 Advanced</div>
+        </div>
+        <div style="text-align:right">
+          <div class="course-pct" style="color:var(--yellow)"><span id="pct-agic">5</span>%</div>
+          <input type="range" min="0" max="100" value="5" step="1" oninput="updateBar('agic',this.value)" style="width:80px;accent-color:var(--yellow)">
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill bar-yellow" id="bar-agic" style="width:5%"></div></div>
+      <div style="font-size:11px;color:var(--muted)">Real-world demos. Perfect for "tell me about a project you built" interview answers.</div>
+    </div>
+
+    <div class="sep"></div>
+    <div style="font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;">
+      <span class="badge badge-skip">SKIP FOR NOW</span>&nbsp; AZ-305, AZ-204, AZ-303, Java, Web Dev, AWS, ML, Power BI, Server 2016 — they scatter your focus.
+    </div>
+  </div>
+
+  <!-- CERT TIMELINE -->
+  <div class="card">
+    <div class="card-title">Certification Timeline</div>
+    <div class="cert-timeline">
+      <div class="cert-node">
+        <div class="cert-dot active"></div>
+        <div class="cert-info">
+          <div class="cert-title">AZ-900: Azure Fundamentals</div>
+          <div class="cert-meta">Target: Day 14 · ₹3,696 exam fee</div>
+          <div class="cert-salary">Unlocks: entry-level interviews · 6–10L range</div>
+        </div>
+      </div>
+      <div class="cert-node">
+        <div class="cert-dot future"></div>
+        <div class="cert-info">
+          <div class="cert-title">AZ-104: Azure Administrator</div>
+          <div class="cert-meta">Target: Day 54 · ₹14,784 exam fee</div>
+          <div class="cert-salary">Unlocks: enterprise interviews · 14–25L range</div>
+        </div>
+      </div>
+      <div class="cert-node">
+        <div class="cert-dot future"></div>
+        <div class="cert-info">
+          <div class="cert-title">AKS + Terraform + CI/CD (Demonstrated)</div>
+          <div class="cert-meta">Target: Day 80 · No exam, GitHub projects</div>
+          <div class="cert-salary">Unlocks: DevOps roles · 18–30L range</div>
+        </div>
+      </div>
+      <div class="cert-node">
+        <div class="cert-dot future"></div>
+        <div class="cert-info">
+          <div class="cert-title">First Offer</div>
+          <div class="cert-meta">Target: Day 92–100</div>
+          <div class="cert-salary">Mission complete 🎯</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEKLY PLAN -->
+  <div class="card full">
+    <div class="card-title">14-Week Battle Plan</div>
+    <button class="expand-all-btn" onclick="toggleAll()">⊕ Expand All Weeks</button>
+    <div class="weeks-wrap" id="weeksWrap">
+
+      <!-- PHASE 1 -->
+      <div style="font-size:10px;letter-spacing:3px;color:var(--cyan);font-family:'Space Mono',monospace;padding:4px 0 6px;text-transform:uppercase;">── Phase 1: AZ-900 Sprint ──</div>
+
+      <div class="week-row" id="week1">
+        <div class="week-header" onclick="toggleWeek('week1')">
+          <div class="week-num mono">WEEK 1<br>Days 1–7</div>
+          <div class="week-focus">AZ-900 — Final Push <span class="week-phase-badge" style="background:var(--cyan-dim);color:var(--cyan)">P1</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Course: AZ-900 (Alan Rodrigues) — complete remaining 14% of content</li>
+            <li>Focus sections: Azure Governance, Cost Management, Compliance, SLA</li>
+            <li>Daily: 45 min course + 15 min practice questions on Whizlabs free tier</li>
+            <li>Revise all modules 1–8 on weekend Saturday (2-hour session)</li>
+            <li>Sunday: Full mock test (65 questions, timed) — target 75%+</li>
+            <li class="milestone">End of Week 1: 100% course done, mock test attempted</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row" id="week2">
+        <div class="week-header" onclick="toggleWeek('week2')">
+          <div class="week-num mono">WEEK 2<br>Days 8–14</div>
+          <div class="week-focus">AZ-900 Exam Week <span class="week-phase-badge" style="background:var(--cyan-dim);color:var(--cyan)">P1</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Days 8–10: 2 full mock tests/day. Review every wrong answer immediately</li>
+            <li>Days 11–12: Weak area revision only. No new topics.</li>
+            <li>Day 13: Light review only. Sleep 8 hours. No new study.</li>
+            <li class="milestone">Day 14: AZ-900 EXAM — Book online proctored (Pearson VUE)</li>
+            <li>Pass = ₹3,696 well spent. Fail = rebook same week, you'll pass</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PHASE 2 -->
+      <div style="font-size:10px;letter-spacing:3px;color:var(--purple);font-family:'Space Mono',monospace;padding:8px 0 6px;text-transform:uppercase;">── Phase 2: AZ-104 + Docker Foundation ──</div>
+
+      <div class="week-row" id="week3">
+        <div class="week-header" onclick="toggleWeek('week3')">
+          <div class="week-num mono">WEEK 3<br>Days 15–21</div>
+          <div class="week-focus">AZ-104: Identity &amp; Governance <span class="week-phase-badge" style="background:rgba(168,85,247,0.15);color:var(--purple)">P2</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Primary: AZ-104 (Alan Rodrigues) — Manage Azure Identities section</li>
+            <li>Topics: Azure AD users/groups, RBAC, management groups, subscriptions, policies</li>
+            <li>Parallel (evenings, 45 min): Docker &amp; Kubernetes Practical Guide — Sections 1-3 (Docker basics)</li>
+            <li>Hands-on: Create users, assign RBAC roles in Azure free account</li>
+            <li>Weekend lab: Set up resource groups + Azure Policy assignment</li>
+            <li class="milestone">Target: AZ-104 Identity module fully covered + Docker images/containers understood</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row" id="week4">
+        <div class="week-header" onclick="toggleWeek('week4')">
+          <div class="week-num mono">WEEK 4<br>Days 22–28</div>
+          <div class="week-focus">AZ-104: Storage Deep Dive <span class="week-phase-badge" style="background:rgba(168,85,247,0.15);color:var(--purple)">P2</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Primary: AZ-104 — Implement and Manage Storage section</li>
+            <li>Topics: Storage accounts, Blob tiers, file shares, SAS tokens, replication, lifecycle</li>
+            <li>Parallel: Docker — Sections 4-6 (Dockerfile, volumes, networking)</li>
+            <li>Hands-on: Create storage accounts, configure lifecycle policies, mount file share to VM</li>
+            <li>Weekend: Build a static website on Azure Blob + CDN endpoint</li>
+            <li class="milestone">Target: Storage section complete, Dockerfile you wrote yourself running locally</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row" id="week5">
+        <div class="week-header" onclick="toggleWeek('week5')">
+          <div class="week-num mono">WEEK 5<br>Days 29–35</div>
+          <div class="week-focus">AZ-104: Compute (VMs + App Service) <span class="week-phase-badge" style="background:rgba(168,85,247,0.15);color:var(--purple)">P2</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Primary: AZ-104 — Deploy and Manage Compute Resources</li>
+            <li>Topics: VMs (sizes, availability sets, scale sets), App Service plans, containers, ACI</li>
+            <li>Parallel: Docker — Sections 7-9 (Docker Compose, multi-container apps)</li>
+            <li>Hands-on: Deploy VM via CLI, create App Service + deploy a sample web app</li>
+            <li>Weekend: VM Scale Set with load balancer — deploy, scale in/out manually</li>
+            <li class="milestone">Target: Compute section done + Docker Compose app running</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row" id="week6">
+        <div class="week-header" onclick="toggleWeek('week6')">
+          <div class="week-num mono">WEEK 6<br>Days 36–42</div>
+          <div class="week-focus">AZ-104: Networking (Critical) <span class="week-phase-badge" style="background:rgba(168,85,247,0.15);color:var(--purple)">P2</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Primary: AZ-104 — Configure and Manage Virtual Networking</li>
+            <li>Topics: VNets, subnets, NSGs, peering, VPN Gateway, Azure DNS, Load Balancer, App GW</li>
+            <li>⚠ This is the HARDEST section — spend extra time, don't rush</li>
+            <li>Parallel: Docker — finish Sections 10-12 (Docker with Kubernetes intro)</li>
+            <li>Hands-on: Create VNet with 2 subnets + NSG rules + peer two VNets</li>
+            <li>Weekend: Full hub-spoke network topology on Azure (2-hour lab)</li>
+            <li class="milestone">Target: Networking section done (most important for AZ-104 exam)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row" id="week7">
+        <div class="week-header" onclick="toggleWeek('week7')">
+          <div class="week-num mono">WEEK 7<br>Days 43–49</div>
+          <div class="week-focus">AZ-104: Monitor + Backup + Practice <span class="week-phase-badge" style="background:rgba(168,85,247,0.15);color:var(--purple)">P2</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Primary: AZ-104 — Monitor + Backup + final sections</li>
+            <li>Topics: Azure Monitor, Log Analytics, alerts, Azure Backup, Site Recovery basics</li>
+            <li>Begin AZ-104 practice exams (MeasureUp or Whizlabs) — 1 full mock/day</li>
+            <li>Docker: Finish course completely. Push Docker image to Azure Container Registry</li>
+            <li>Review all weak areas from mock tests immediately after each test</li>
+            <li class="milestone">Target: AZ-104 course 100% complete + first mock test score >65%</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row" id="week8">
+        <div class="week-header" onclick="toggleWeek('week8')">
+          <div class="week-num mono">WEEK 8<br>Days 50–56</div>
+          <div class="week-focus">AZ-104 Exam Sprint <span class="week-phase-badge" style="background:rgba(168,85,247,0.15);color:var(--purple)">P2</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Days 50–53: 2 full mock tests/day. Target 80%+ consistently</li>
+            <li>Intensive revision: Networking + Identity (highest exam weightage)</li>
+            <li>Day 53 evening: Light review only. No new practice. Sleep well.</li>
+            <li class="milestone">Day 54: AZ-104 EXAM — Book online proctored (Pearson VUE)</li>
+            <li>AZ-104 certified = your LinkedIn explodes with recruiter messages</li>
+            <li>Day 55–56: REST. You've earned it. Brief AKS course preview only.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PHASE 3 -->
+      <div style="font-size:10px;letter-spacing:3px;color:var(--green);font-family:'Space Mono',monospace;padding:8px 0 6px;text-transform:uppercase;">── Phase 3: AKS + DevOps + Terraform Stack ──</div>
+
+      <div class="week-row" id="week9">
+        <div class="week-header" onclick="toggleWeek('week9')">
+          <div class="week-num mono">WEEK 9<br>Days 57–63</div>
+          <div class="week-focus">AKS Course: Terraform + AKS Cluster Setup <span class="week-phase-badge" style="background:var(--green-dim);color:var(--green)">P3</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Primary: AKS with Azure DevOps &amp; Terraform (Kalyan Reddy) — resume from 61%</li>
+            <li>Focus: Terraform sections — write your own .tf files for AKS cluster creation</li>
+            <li>Hands-on: Provision AKS cluster with Terraform (azurerm provider)</li>
+            <li>Deploy a sample app (nginx or Node.js) to AKS using kubectl</li>
+            <li>Push Terraform state to Azure Storage backend</li>
+            <li class="milestone">Target: AKS cluster running via Terraform + app deployed</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row" id="week10">
+        <div class="week-header" onclick="toggleWeek('week10')">
+          <div class="week-num mono">WEEK 10<br>Days 64–70</div>
+          <div class="week-focus">AKS: Azure DevOps CI/CD Pipelines <span class="week-phase-badge" style="background:var(--green-dim);color:var(--green)">P3</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Continue AKS course: Azure DevOps Pipelines sections</li>
+            <li>Build YAML pipeline: code push → Docker build → push to ACR → deploy to AKS</li>
+            <li>Helm basics (Bharath Thippireddy course): charts, values.yaml, install, upgrade, rollback</li>
+            <li>Deploy your app on AKS using Helm chart (not just kubectl)</li>
+            <li>Weekend: Full end-to-end pipeline working — commit code → auto-deploy to AKS</li>
+            <li class="milestone">Target: Working CI/CD pipeline on Azure DevOps → AKS. Screenshot this for LinkedIn.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row" id="week11">
+        <div class="week-header" onclick="toggleWeek('week11')">
+          <div class="week-num mono">WEEK 11<br>Days 71–77</div>
+          <div class="week-focus">AKS Ingress + Real-World Demos <span class="week-phase-badge" style="background:var(--green-dim);color:var(--green)">P3</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>AKS AGIC Ingress course (Kalyan Reddy) — focus on first 15 demos</li>
+            <li>Key demos: AGIC setup, path-based routing, SSL termination, blue-green deployment</li>
+            <li>Finish AKS + Azure DevOps + Terraform course (reach 100%)</li>
+            <li>Start building Portfolio Project 1: containerized Python/Node API with full CI/CD</li>
+            <li>GitHub: Commit daily. README with architecture diagram.</li>
+            <li class="milestone">Target: AKS course 100% + Project 1 framework on GitHub</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PHASE 4 -->
+      <div style="font-size:10px;letter-spacing:3px;color:var(--yellow);font-family:'Space Mono',monospace;padding:8px 0 6px;text-transform:uppercase;">── Phase 4: Portfolio Build ──</div>
+
+      <div class="week-row" id="week12">
+        <div class="week-header" onclick="toggleWeek('week12')">
+          <div class="week-num mono">WEEK 12<br>Days 78–84</div>
+          <div class="week-focus">Portfolio Project 1 — Complete <span class="week-phase-badge" style="background:rgba(255,215,0,0.1);color:var(--yellow)">P4</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Project 1: Containerized web app → ACR → AKS via Terraform + Azure DevOps CI/CD</li>
+            <li>Architecture: App Service or AKS + Azure SQL or Cosmos DB + Key Vault for secrets</li>
+            <li>Write a detailed README with architecture diagram (use draw.io free)</li>
+            <li>Record a 2-minute Loom walkthrough of your pipeline running</li>
+            <li>Post on LinkedIn: "I built this on Azure — here's how" (show pipeline screenshot)</li>
+            <li class="milestone">End of Week: Project 1 fully live, documented, on GitHub, LinkedIn post published</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="week-row" id="week13">
+        <div class="week-header" onclick="toggleWeek('week13')">
+          <div class="week-num mono">WEEK 13<br>Days 85–91</div>
+          <div class="week-focus">Project 2 + LinkedIn + Interview Prep <span class="week-phase-badge" style="background:rgba(255,215,0,0.1);color:var(--yellow)">P4</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>Project 2: Multi-service AKS deployment (2 microservices + Ingress + monitoring)</li>
+            <li>Add Azure Monitor + alerts to Project 1 (3-hour weekend task)</li>
+            <li>LinkedIn: Headline = "Azure Cloud Engineer | AZ-900 | AZ-104 | AKS | Terraform | DevOps"</li>
+            <li>Resume: 1 page, bullet points per project with Azure technologies used</li>
+            <li>Start applying: LinkedIn Easy Apply for Azure Cloud/DevOps roles (Bangalore/remote)</li>
+            <li>Mock interviews: Practice answering "Tell me about your AKS project" in 2 minutes</li>
+            <li class="milestone">Target: Both projects live + LinkedIn optimized + resume ready + first 20 applications sent</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PHASE 5 -->
+      <div style="font-size:10px;letter-spacing:3px;color:var(--orange);font-family:'Space Mono',monospace;padding:8px 0 6px;text-transform:uppercase;">── Phase 5: Job Hunt Blitz ──</div>
+
+      <div class="week-row" id="week14">
+        <div class="week-header" onclick="toggleWeek('week14')">
+          <div class="week-num mono">WEEK 14<br>Days 92–100</div>
+          <div class="week-focus">Full Job Hunt — 10 Apps/Day <span class="week-phase-badge" style="background:rgba(255,107,53,0.1);color:var(--orange)">P5</span></div>
+          <button class="toggle-week">▶</button>
+        </div>
+        <div class="week-body">
+          <ul class="week-tasks">
+            <li>10 applications/day — LinkedIn, Naukri, Wellfound, company career pages</li>
+            <li>Target companies: TCS, Infosys, Wipro Cloud, HCL, Capgemini, Accenture, NTT Data</li>
+            <li>Also target: Mid-size Azure partners (Microsoft Partner ecosystem companies)</li>
+            <li>1 mock interview/day on Pramp.com or with a friend</li>
+            <li>Follow up on all applications after 5 days via LinkedIn message to HR</li>
+            <li>Naukri.com: Upload resume + set job alert "Azure DevOps Bangalore"</li>
+            <li class="milestone">Day 100: Celebrate the discipline. Offers will come — the pipeline is running.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- IRON RULES -->
+  <div class="card full">
+    <div class="card-title">Iron Rules — Non-Negotiable</div>
+    <div class="rules-grid">
+      <div class="rule-item"><span class="rule-icon">⚡</span><span>Never touch AZ-305, AZ-204, ML, Java, or Web Dev courses until you have a job offer in hand. They scatter you.</span></div>
+      <div class="rule-item"><span class="rule-icon">🏗</span><span>Build something on Azure every weekend — no exceptions. Watching without deploying = watching TV.</span></div>
+      <div class="rule-item"><span class="rule-icon">📌</span><span>AZ-104 is your career cert. It's the one that gets you past HR filters at banks and IT services firms.</span></div>
+      <div class="rule-item"><span class="rule-icon">🐳</span><span>Docker + AKS + Terraform as a trio is what employers pay 20L+ for. Master this combination over everything else.</span></div>
+      <div class="rule-item"><span class="rule-icon">📸</span><span>Post on LinkedIn every 2 weeks. Your job offers come from visibility, not just certifications.</span></div>
+      <div class="rule-item"><span class="rule-icon">🚫</span><span>Never skip 2 consecutive days. One day off = rest. Two days = a new habit forming. Break the chain = restart mindset.</span></div>
+      <div class="rule-item"><span class="rule-icon">📅</span><span>Book both exams (AZ-900 + AZ-104) with actual dates on Pearson VUE before starting. Deadlines create urgency.</span></div>
+      <div class="rule-item"><span class="rule-icon">🎯</span><span>Start applying from Day 85 — don't wait for perfection. AZ-104 + one live GitHub project is enough to get interviews.</span></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ── State ──
+  const COURSES = ['az900','az104','docker','aks','helm','agic'];
+  let startDate = null;
+
+  // ── Init ──
+  window.onload = () => {
+    const saved = localStorage.getItem('raj_start_date');
+    if (saved) {
+      document.getElementById('startDate').value = saved;
+      startDate = new Date(saved);
+    }
+    COURSES.forEach(c => {
+      const saved = localStorage.getItem('raj_pct_'+c);
+      if (saved !== null) updateBar(c, saved);
+    });
+    render();
+    setInterval(render, 60000);
+  };
+
+  document.getElementById('startDate').addEventListener('change', e => {
+    startDate = new Date(e.target.value);
+    localStorage.setItem('raj_start_date', e.target.value);
+    render();
+  });
+
+  function render() {
+    if (!startDate) return;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const start = new Date(startDate);
+    start.setHours(0,0,0,0);
+    const elapsed = Math.floor((today - start) / 86400000) + 1;
+    const dayNum = Math.max(1, Math.min(elapsed, 100));
+    const remaining = Math.max(0, 100 - elapsed + 1);
+    document.getElementById('dayCounter').textContent = remaining;
+
+    // Update exam date badges
+    const az900Date = new Date(start.getTime() + 13 * 86400000);
+    const az104Date = new Date(start.getTime() + 53 * 86400000);
+    document.getElementById('az900Badge').textContent = 'AZ-900: ' + az900Date.toLocaleDateString('en-IN', {day:'numeric',month:'short'});
+    document.getElementById('az104Badge').textContent = 'AZ-104: ' + az104Date.toLocaleDateString('en-IN', {day:'numeric',month:'short'});
+
+    // Active week
+    const weekNum = Math.min(14, Math.ceil(dayNum / 7));
+    document.querySelectorAll('.week-row').forEach(w => w.classList.remove('active-week'));
+    const activeWeek = document.getElementById('week'+weekNum);
+    if (activeWeek) {
+      activeWeek.classList.add('active-week');
+      if (!activeWeek.classList.contains('open')) toggleWeek('week'+weekNum);
+    }
+
+    // Today section
+    renderToday(dayNum);
+  }
+
+  function renderToday(dayNum) {
+    let phase, tasks;
+    if (dayNum <= 14) {
+      phase = 'PHASE 1 · AZ-900 Sprint · Day ' + dayNum + ' of 14';
+      tasks = [
+        dayNum <= 10 ? 'Watch AZ-900 lecture (Alan Rodrigues) — 45 min' : 'Mock test session — 65 questions, timed',
+        dayNum <= 10 ? 'Do 10 practice questions from Whizlabs AZ-900' : 'Review every wrong answer — note the reason',
+        'Open Azure portal — explore the topic from today\'s lecture',
+        'Write 3 things you learned in a notebook before sleep',
+      ];
+    } else if (dayNum <= 55) {
+      phase = 'PHASE 2 · AZ-104 + Docker · Day ' + dayNum;
+      const section = dayNum <= 21 ? 'Identity & Governance' : dayNum <= 28 ? 'Storage' : dayNum <= 35 ? 'Compute' : dayNum <= 42 ? 'Networking' : dayNum <= 49 ? 'Monitor & Backup' : 'Practice Exams';
+      tasks = [
+        'AZ-104 (Alan Rodrigues) — ' + section + ' section — 60 min',
+        dayNum <= 49 ? 'Docker & Kubernetes course (Academind) — 45 min evening' : 'AZ-104 mock test — full 60 questions',
+        dayNum > 42 ? 'Review wrong answers — focus on Networking + Identity' : 'Hands-on lab: do what you watched in Azure portal',
+        'Write 3 CLI commands from memory without looking',
+      ];
+    } else if (dayNum <= 80) {
+      phase = 'PHASE 3 · AKS + DevOps + Terraform · Day ' + dayNum;
+      tasks = [
+        'AKS + Azure DevOps + Terraform course (Kalyan Reddy) — 60 min',
+        dayNum <= 70 ? 'Helm course (Bharath Thippireddy) — 30 min key sections' : 'AKS AGIC Ingress demos — 45 min',
+        'Deploy or modify something on AKS today — no passive watching',
+        'Commit your code/config to GitHub',
+      ];
+    } else if (dayNum <= 91) {
+      phase = 'PHASE 4 · Portfolio Build · Day ' + dayNum;
+      tasks = [
+        'Build time: 2 hours on Portfolio Project 1 or 2',
+        'Write/update README with architecture + screenshots',
+        dayNum >= 85 ? 'Apply to 5 Azure jobs on LinkedIn + Naukri' : 'Polish LinkedIn headline + About section',
+        'Practice explaining your project in 2 minutes (record yourself)',
+      ];
+    } else {
+      phase = 'PHASE 5 · JOB HUNT BLITZ · Day ' + dayNum;
+      tasks = [
+        '10 job applications — LinkedIn Easy Apply + Naukri',
+        '1 mock interview session (Pramp.com or with a peer)',
+        'Follow up on applications sent 5+ days ago via LinkedIn message',
+        'Check for new Azure Cloud/DevOps job postings — set alerts',
+      ];
+    }
+
+    document.getElementById('todayPhase').textContent = phase;
+    const todayKey = 'raj_today_' + (startDate ? startDate.toISOString().slice(0,10) : '') + '_d' + dayNum;
+    const savedChecks = JSON.parse(localStorage.getItem(todayKey) || '{}');
+
+    const tasksHtml = tasks.map((t,i) => `
+      <label class="task-check ${savedChecks[i] ? 'done' : ''}" onclick="toggleTask(this, '${todayKey}', ${i})">
+        <input type="checkbox" ${savedChecks[i] ? 'checked' : ''} onclick="event.stopPropagation()">
+        <span class="task-text">${t}</span>
+      </label>
+    `).join('');
+
+    document.getElementById('todayTasks').innerHTML = tasksHtml;
+  }
+
+  function toggleTask(el, key, idx) {
+    const checks = JSON.parse(localStorage.getItem(key) || '{}');
+    checks[idx] = !checks[idx];
+    localStorage.setItem(key, JSON.stringify(checks));
+    el.classList.toggle('done', checks[idx]);
+    el.querySelector('input').checked = checks[idx];
+  }
+
+  function resetToday() {
+    if (!startDate) return;
+    const today = new Date();
+    const start = new Date(startDate);
+    today.setHours(0,0,0,0); start.setHours(0,0,0,0);
+    const dayNum = Math.max(1, Math.floor((today-start)/86400000)+1);
+    const todayKey = 'raj_today_' + startDate.toISOString().slice(0,10) + '_d' + dayNum;
+    localStorage.removeItem(todayKey);
+    renderToday(dayNum);
+  }
+
+  function updateBar(id, val) {
+    val = parseInt(val);
+    const el = document.getElementById('bar-'+id);
+    const pct = document.getElementById('pct-'+id);
+    if (el) el.style.width = val + '%';
+    if (pct) pct.textContent = val;
+    localStorage.setItem('raj_pct_'+id, val);
+  }
+
+  function toggleWeek(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  let allOpen = false;
+  function toggleAll() {
+    allOpen = !allOpen;
+    document.querySelectorAll('.week-row').forEach(w => {
+      w.classList.toggle('open', allOpen);
+    });
+    document.querySelector('.expand-all-btn').textContent = allOpen ? '⊖ Collapse All Weeks' : '⊕ Expand All Weeks';
+  }
+</script>
+</body>
+</html>
