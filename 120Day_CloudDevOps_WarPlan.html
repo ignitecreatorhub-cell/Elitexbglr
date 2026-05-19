@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>120-Day Cloud DevOps War Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#07080a;--s1:#0d0f14;--s2:#131720;--s3:#1a2030;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.12);--text:#dde3f0;--muted:#5c6680;--muted2:#8892b0;--acc:#f5a623;--acc2:#e8960f;--acc-dim:rgba(245,166,35,0.1);--acc-glow:rgba(245,166,35,0.2);--red:#ff4d6d;--green:#00e5a0;--green-dim:rgba(0,229,160,0.08);--blue:#4d94ff;--blue-dim:rgba(77,148,255,0.1);--purple:#b48ead;--r:10px;--rl:16px;--fh:'Syne',sans-serif;--fm:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--fh);font-size:14px;line-height:1.6;overflow-x:hidden}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+.wrap{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:0 20px 100px}
+/* HERO */
+.hero{padding:60px 0 48px;border-bottom:1px solid var(--border);margin-bottom:0}
+.hero-eye{font-family:var(--fm);font-size:11px;color:var(--acc);letter-spacing:.2em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.hero-eye::before{content:'';width:32px;height:1px;background:var(--acc)}
+.hero h1{font-size:clamp(52px,9vw,110px);font-weight:800;line-height:.88;letter-spacing:-.02em;margin-bottom:20px}
+.hero h1 em{color:var(--acc);font-style:normal}
+.hero-desc{font-family:var(--fm);font-size:12px;color:var(--muted2);line-height:1.8;max-width:560px;margin-bottom:32px}
+.hero-desc strong{color:var(--acc)}
+/* COUNTDOWN */
+.cd-strip{display:flex;gap:4px;align-items:stretch;margin-bottom:32px;flex-wrap:wrap}
+.cd-block{background:var(--s1);border:1px solid var(--border2);border-radius:var(--r);padding:14px 18px;display:flex;flex-direction:column;gap:2px}
+.cd-num{font-family:var(--fm);font-size:32px;font-weight:700;color:var(--acc);line-height:1}
+.cd-lbl{font-family:var(--fm);font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.sep{color:var(--muted);font-size:24px;display:flex;align-items:center;padding:0 4px}
+/* MARKET ALERT */
+.m-alert{background:linear-gradient(135deg,rgba(255,77,109,.08),rgba(255,77,109,.03));border:1px solid rgba(255,77,109,.2);border-radius:var(--rl);padding:20px 24px;margin:28px 0;display:flex;gap:16px;align-items:flex-start}
+.ma-icon{font-size:20px;flex-shrink:0;margin-top:2px}
+.ma-title{font-weight:700;font-size:13px;color:var(--red);margin-bottom:6px}
+.ma-body{font-family:var(--fm);font-size:11px;color:var(--muted2);line-height:1.8}
+.ma-body strong{color:var(--text)}
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);margin:0 -20px 32px}
+.nav-inner{max-width:1300px;margin:0 auto;padding:0 20px;display:flex;gap:0;overflow-x:auto}
+.nav-btn{padding:14px 20px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--fm);font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;white-space:nowrap;font-weight:500}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--acc);border-bottom-color:var(--acc)}
+/* PANELS */
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* SECTION */
+.sec-tag{font-family:var(--fm);font-size:10px;color:var(--acc);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sec-tag::before{content:'';display:block;width:20px;height:1px;background:var(--acc)}
+.sec-h{font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1;margin-bottom:8px}
+.sec-sub{font-family:var(--fm);font-size:11px;color:var(--muted2);margin-bottom:28px;line-height:1.7}
+/* PHASE BANNER */
+.phase-banner{border-radius:var(--rl);padding:20px 24px;margin-bottom:16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+.pb-p1{background:linear-gradient(135deg,rgba(77,148,255,.12),rgba(77,148,255,.04));border:1px solid rgba(77,148,255,.2)}
+.pb-p2{background:linear-gradient(135deg,rgba(0,229,160,.1),rgba(0,229,160,.03));border:1px solid rgba(0,229,160,.2)}
+.pb-p3{background:linear-gradient(135deg,rgba(245,166,35,.1),rgba(245,166,35,.03));border:1px solid rgba(245,166,35,.2)}
+.pb-name{font-size:11px;font-family:var(--fm);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.pb-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.pb-desc{font-family:var(--fm);font-size:11px;color:var(--muted2);line-height:1.7}
+.pb-days{font-family:var(--fm);font-size:28px;font-weight:700;line-height:1;text-align:right;opacity:.4}
+/* TABLE */
+.day-table{width:100%;border-collapse:collapse;margin-bottom:24px;border-radius:var(--r);overflow:hidden}
+.day-table thead th{background:var(--s2);padding:10px 14px;font-family:var(--fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:1px solid var(--border2)}
+.day-table tbody tr{border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer}
+.day-table tbody tr:hover{background:var(--s2)}
+.day-table tbody tr.done td:first-child{color:var(--green)}
+.day-table tbody tr.done .td-topic{text-decoration:line-through;opacity:.5}
+.day-table td{padding:11px 14px;vertical-align:top;font-size:13px}
+.td-day{font-family:var(--fm);font-size:10px;color:var(--acc);font-weight:700;min-width:52px;white-space:nowrap}
+.td-topic{font-weight:600;color:var(--text);line-height:1.4}
+.td-action{font-family:var(--fm);font-size:10px;color:var(--muted2);line-height:1.5;max-width:320px}
+.td-res{min-width:180px}
+.rl{display:inline-flex;align-items:center;gap:4px;font-family:var(--fm);font-size:10px;color:var(--acc);padding:2px 7px;background:var(--acc-dim);border:1px solid var(--acc-glow);border-radius:4px;margin:2px 2px 2px 0;transition:all .15s;white-space:nowrap}
+.rl:hover{background:var(--acc-glow);text-decoration:none}
+.rl.f{color:var(--green);background:var(--green-dim);border-color:rgba(0,229,160,.2)}
+.rl.f:hover{background:rgba(0,229,160,.15)}
+.tag{display:inline-block;font-family:var(--fm);font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.06em;text-transform:uppercase}
+.tg-theory{background:var(--blue-dim);color:var(--blue)}
+.tg-lab{background:rgba(0,229,160,.12);color:var(--green)}
+.tg-exam{background:rgba(245,166,35,.12);color:var(--acc)}
+.tg-cert{background:rgba(180,142,173,.15);color:var(--purple)}
+.tg-project{background:rgba(255,77,109,.1);color:var(--red)}
+/* WEEK SEP */
+.wsep{background:var(--s2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 16px;margin:12px 0;display:flex;align-items:center;justify-content:space-between}
+.wsep-l{font-family:var(--fm);font-size:11px;font-weight:700;color:var(--muted2);letter-spacing:.1em}
+.wsep-f{font-family:var(--fm);font-size:11px;color:var(--acc);font-weight:700}
+.wsep-d{font-family:var(--fm);font-size:10px;color:var(--muted)}
+/* RESOURCES */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:32px}
+.rc{background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;transition:border-color .2s}
+.rc:hover{border-color:var(--border2)}
+.rc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rc-badge{font-family:var(--fm);font-size:9px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.rc-badge.f{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,229,160,.2)}
+.rc-badge.p{background:rgba(245,166,35,.1);color:var(--acc);border:1px solid var(--acc-glow)}
+.rc-name{font-size:14px;font-weight:700;margin-bottom:4px}
+.rc-for{font-family:var(--fm);font-size:10px;color:var(--acc);margin-bottom:8px;letter-spacing:.06em}
+.rc-desc{font-family:var(--fm);font-size:10px;color:var(--muted2);line-height:1.7;margin-bottom:12px}
+.rc-link{display:inline-flex;align-items:center;gap:6px;font-family:var(--fm);font-size:10px;color:var(--acc);padding:6px 12px;background:var(--acc-dim);border:1px solid var(--acc-glow);border-radius:6px;transition:all .2s;font-weight:700}
+.rc-link:hover{background:var(--acc-glow);text-decoration:none}
+/* STRATEGY */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:28px}
+.sc{background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px}
+.sc-n{font-family:var(--fm);font-size:40px;font-weight:700;color:var(--acc);opacity:.2;line-height:1;margin-bottom:8px}
+.sc-title{font-size:14px;font-weight:700;margin-bottom:6px}
+.sc-body{font-family:var(--fm);font-size:10px;color:var(--muted2);line-height:1.8}
+.sc-body strong{color:var(--text)}
+/* TIMELINE */
+.tl{position:relative;padding-left:28px}
+.tl::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--blue),var(--green),var(--acc),var(--red))}
+.tl-item{position:relative;margin-bottom:20px}
+.tl-dot{position:absolute;left:-24px;top:14px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg)}
+.tl-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px}
+.tl-phase{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.tl-title{font-size:14px;font-weight:700;margin-bottom:6px}
+.tl-body{font-family:var(--fm);font-size:10px;color:var(--muted2);line-height:1.8}
+/* RULES */
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ri{background:var(--s1);border:1px solid var(--border);border-left:3px solid var(--acc);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px}
+.ri-n{font-family:var(--fm);font-size:28px;font-weight:700;color:var(--acc);opacity:.2;line-height:1;flex-shrink:0}
+.ri-text{font-family:var(--fm);font-size:11px;color:var(--muted2);line-height:1.7}
+.ri-text strong{color:var(--text)}
+/* TRACKER */
+.po{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.poc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.poc-val{font-family:var(--fm);font-size:28px;font-weight:700;color:var(--acc);line-height:1;margin-bottom:4px}
+.poc-lbl{font-family:var(--fm);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.pw{background:var(--s2);border-radius:99px;height:4px;margin-top:8px;overflow:hidden}
+.pf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),#ffcc00);transition:width .5s}
+.hm-wrap{background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);padding:20px;margin-bottom:24px}
+.hm-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.hm-title{font-size:14px;font-weight:700}
+.heatmap{display:grid;grid-template-columns:repeat(20,1fr);gap:3px}
+.hc{aspect-ratio:1;border-radius:3px;background:var(--s3);cursor:pointer;transition:all .15s}
+.hc:hover{transform:scale(1.4);z-index:1}
+.hc.l1{background:rgba(245,166,35,.2)}
+.hc.l2{background:rgba(245,166,35,.45)}
+.hc.l3{background:rgba(245,166,35,.75)}
+.hc.l4{background:var(--acc)}
+/* CHECKLIST */
+.chk{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+.ci{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s}
+.ci:hover{border-color:var(--border2)}
+.ci.done{opacity:.5;border-color:var(--green)}
+.ci-check{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.ci.done .ci-check{background:var(--green);border-color:var(--green)}
+.ci.done .ci-check::after{content:'✓';color:#000;font-size:12px;font-weight:800}
+.ci-text{font-size:13px;flex:1}
+.ci.done .ci-text{text-decoration:line-through;color:var(--muted)}
+.ci-tag{font-family:var(--fm);font-size:9px;color:var(--muted);padding:2px 6px;background:var(--s2);border-radius:4px}
+/* CERT CARDS */
+.cc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.cc{background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);padding:18px;cursor:pointer;transition:all .2s}
+.cc:hover{border-color:var(--border2)}
+.cc.earned{border-color:var(--green);background:var(--green-dim)}
+.cc.earned .cc-status{color:var(--green)}
+.cc-icon{font-size:28px;margin-bottom:10px}
+.cc-name{font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.cc-when{font-family:var(--fm);font-size:10px;color:var(--muted);margin-bottom:10px}
+.cc-status{font-family:var(--fm);font-size:10px;color:var(--muted);font-weight:700}
+/* BTN */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--r);font-family:var(--fm);font-size:11px;font-weight:700;cursor:pointer;border:none;transition:all .2s;letter-spacing:.06em;text-transform:uppercase}
+.btn-acc{background:var(--acc);color:#000}
+.btn-acc:hover{background:var(--acc2)}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--muted2)}
+.btn-ghost:hover{border-color:var(--acc);color:var(--acc)}
+.btn-danger{background:transparent;border:1px solid rgba(255,77,109,.3);color:var(--red)}
+.flex-row{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.divider{height:1px;background:var(--border);margin:28px 0}
+@media(max-width:900px){.po{grid-template-columns:1fr 1fr}.cc-grid{grid-template-columns:1fr}.rg{grid-template-columns:1fr}.day-table .td-res{display:none}}
+@media(max-width:600px){.hero h1{font-size:52px}.heatmap{grid-template-columns:repeat(12,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+  <div class="hero-eye">120-Day War Plan · AWS Cloud DevOps · Zero to Hired</div>
+  <h1>ZERO<br/>TO <em>HIRED</em><br/>120 DAYS</h1>
+  <p class="hero-desc">Market is slow. Hiring is tight. <strong>That's exactly why you grind now</strong> — when the market bounces you're first in line with certs, portfolio, and proof. Every day is mapped. Every resource is linked. Let's go.</p>
+  <div class="cd-strip">
+    <div class="cd-block"><div class="cd-num" id="cd-left">120</div><div class="cd-lbl">Days Left</div></div>
+    <div class="sep">:</div>
+    <div class="cd-block"><div class="cd-num" id="cd-done">0</div><div class="cd-lbl">Days Done</div></div>
+    <div class="sep">:</div>
+    <div class="cd-block"><div class="cd-num" id="cd-pct">0%</div><div class="cd-lbl">Complete</div></div>
+    <div class="sep">:</div>
+    <div class="cd-block"><div class="cd-num" id="cd-str">🔥0</div><div class="cd-lbl">Streak</div></div>
+  </div>
+  <div class="m-alert">
+    <div class="ma-icon">⚠️</div>
+    <div>
+      <div class="ma-title">Market Reality — May 2026 — Read Once, Then Execute</div>
+      <div class="ma-body">Hiring is slow in big tech. BUT: <strong>DevOps/Cloud is still Top-5 most-hired role in Bengaluru.</strong> GCCs (Amazon, Google, JPMorgan, Goldman, Walmart, Microsoft India) hire steadily regardless. <strong>Your angle: portfolio over resume. Cert over degree. Freelance while job hunting.</strong> In a slow market, the person with 3 real GitHub projects + AWS SAA beats 10 resume-only candidates. Start Upwork from Day 60 — revenue before the job. Target: <strong>GCCs, product startups (Wellfound), IT services digital teams, and remote-first global roles.</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="nav"><div class="nav-inner">
+  <button class="nav-btn active" onclick="sp('plan',this)">📅 120-Day Plan</button>
+  <button class="nav-btn" onclick="sp('res',this)">📚 All Resources</button>
+  <button class="nav-btn" onclick="sp('market',this)">🎯 Market Strategy</button>
+  <button class="nav-btn" onclick="sp('tracker',this)">📊 Tracker</button>
+</div></div>
+
+<!-- PLAN -->
+<div class="panel active" id="p-plan">
+  <div class="sec-tag">Complete Daily Syllabus</div>
+  <div class="sec-h">120-Day Battle Plan</div>
+  <div class="sec-sub">Click any row to mark done. 🆓 = free. 💰 = paid (buy on Udemy sale ~₹399). Every day has exact task + resources.</div>
+  <div id="plan-body"></div>
+  <div class="flex-row">
+    <button class="btn btn-ghost" onclick="resetPlan()">↺ Reset Progress</button>
+  </div>
+</div>
+
+<!-- RESOURCES -->
+<div class="panel" id="p-res">
+  <div class="sec-tag">Every Course · Every Link</div>
+  <div class="sec-h">Study Materials</div>
+  <div class="sec-sub">All free resources are genuinely free. Paid ones cost ₹300–600 on Udemy during sales (every 2 weeks). The 3 paid courses listed are non-negotiable investments.</div>
+  <div class="res-grid" id="res-body"></div>
+</div>
+
+<!-- MARKET -->
+<div class="panel" id="p-market">
+  <div class="sec-tag">Slow Market · Smart Play</div>
+  <div class="sec-h">Win Strategy</div>
+  <div class="sec-sub">Average candidates get ghosted in slow markets. You need an unfair advantage. Here's the exact playbook.</div>
+  <div class="sg" id="sg-body"></div>
+  <div class="divider"></div>
+  <div class="sec-tag">Month by Month</div>
+  <div class="sec-h" style="font-size:28px;margin-bottom:16px">Milestone Timeline</div>
+  <div class="tl" id="tl-body"></div>
+  <div class="divider"></div>
+  <div class="sec-tag">Non-Negotiable</div>
+  <div class="sec-h" style="font-size:28px;margin-bottom:16px">Iron Rules</div>
+  <div class="rg" id="rg-body"></div>
+</div>
+
+<!-- TRACKER -->
+<div class="panel" id="p-tracker">
+  <div class="sec-tag">Your Progress</div>
+  <div class="sec-h">Daily Tracker</div>
+  <div class="po">
+    <div class="poc"><div class="poc-val" id="tr-done">0</div><div class="poc-lbl">Days Done</div><div class="pw"><div class="pf" id="tr-bar" style="width:0%"></div></div></div>
+    <div class="poc"><div class="poc-val" id="tr-left">120</div><div class="poc-lbl">Days Left</div></div>
+    <div class="poc"><div class="poc-val" id="tr-pct">0%</div><div class="poc-lbl">Progress</div></div>
+    <div class="poc"><div class="poc-val" id="tr-str">🔥 0</div><div class="poc-lbl">Streak</div></div>
+  </div>
+  <div class="hm-wrap">
+    <div class="hm-header"><div class="hm-title">Activity Heatmap — Last 120 Days</div><div style="font-family:var(--fm);font-size:11px;color:var(--muted2)">Click cell to log activity</div></div>
+    <div class="heatmap" id="heatmap"></div>
+  </div>
+  <div class="sec-tag" style="margin-top:28px">Today</div>
+  <div class="sec-h" style="font-size:24px;margin-bottom:12px">Daily Checklist</div>
+  <div class="chk" id="chk-body"></div>
+  <div class="divider"></div>
+  <div class="sec-tag">Certifications</div>
+  <div class="sec-h" style="font-size:24px;margin-bottom:12px">Click when earned</div>
+  <div class="cc-grid" id="cc-body"></div>
+  <div class="flex-row">
+    <button class="btn btn-acc" onclick="logToday()">✓ Log Today Done</button>
+    <button class="btn btn-danger" onclick="resetAll()">↺ Reset All</button>
+  </div>
+</div>
+</div>
+
+<script>
+var P={};
+try{P=JSON.parse(localStorage.getItem('wp3')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('wp3',JSON.stringify(P))}catch(e){}}
+
+var PLAN=[
+  {d:1,ph:'P1',t:'Linux: Navigation + File System',task:'pwd, ls -la, cd, mkdir, rm -rf, cp, mv, find — run every command 20x on Ubuntu VM. No GUI.',res:[{n:'Linux Full Course',u:'https://www.youtube.com/watch?v=ZtqBQ68cfJc',f:1},{n:'linuxcommand.org',u:'https://linuxcommand.org/',f:1}],ty:'theory'},
+  {d:2,ph:'P1',t:'Linux: Permissions + Users',task:'chmod 755, chown, chgrp, useradd, passwd, sudo, /etc/passwd — create 3 test users from scratch.',res:[{n:'NetworkChuck Linux',u:'https://www.youtube.com/playlist?list=PLIhvC56v63IJIujb5cyE13oLuyORZpdkL',f:1}],ty:'theory'},
+  {d:3,ph:'P1',t:'Linux: Processes + Services',task:'ps aux, top, kill, systemctl start/stop/enable, journalctl -f — manage 5 real services.',res:[{n:'Linux Crash Course',u:'https://www.youtube.com/watch?v=ZtqBQ68cfJc',f:1}],ty:'theory'},
+  {d:4,ph:'P1',t:'Linux: Text + Bash Intro',task:'grep, awk, sed, cut, sort, uniq, pipe |, redirect > >> — write your first .sh backup script.',res:[{n:'Bash Full Course',u:'https://www.youtube.com/watch?v=tK9Oc6AEnR4',f:1},{n:'shellscript.sh',u:'https://www.shellscript.sh/',f:1}],ty:'theory'},
+  {d:5,ph:'P1',t:'WEEKEND: Linux Lab',task:'BUILD: Disk monitor script — alert if >80% full. Deploy on Ubuntu VM. Git init and push to GitHub.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'lab'},
+  {d:6,ph:'P1',t:'WEEKEND: Bash Lab',task:'BUILD: User management script — create/delete/list/lock users. Log all actions with timestamps.',res:[{n:'VirtualBox Setup',u:'https://www.youtube.com/watch?v=x5MhydijWmc',f:1}],ty:'lab'},
+  {d:7,ph:'P1',t:'Bash: Variables + Loops',task:'Variables, $@, $#, $1, for/while/until loops — write 5 scripts from scratch. No copy-paste.',res:[{n:'Bash Scripting',u:'https://www.youtube.com/watch?v=tK9Oc6AEnR4',f:1}],ty:'theory'},
+  {d:8,ph:'P1',t:'Bash: Functions + Conditionals',task:'if/elif/else, [[ ]], -z -n -eq, functions, return — script: backup tool with conditional paths.',res:[{n:'Shell Script Tutorial',u:'https://www.shellscript.sh/',f:1}],ty:'theory'},
+  {d:9,ph:'P1',t:'Networking: IP + Subnetting',task:'OSI model, IP classes, CIDR /24 /16 /8, subnetting by hand — calculate 10 subnets without calculator.',res:[{n:'Subnetting Mastery',u:'https://www.youtube.com/watch?v=BWZ-MkB4fp8',f:1}],ty:'theory'},
+  {d:10,ph:'P1',t:'Networking: DNS + HTTP + TCP',task:'DNS resolution step by step, A/CNAME/MX records, TCP 3-way handshake, HTTP status codes.',res:[{n:'DNS Explained',u:'https://www.youtube.com/watch?v=mpQZVYPuDGU',f:1},{n:'HTTP Course',u:'https://www.youtube.com/watch?v=iYM2zFP3Zn0',f:1}],ty:'theory'},
+  {d:11,ph:'P1',t:'Networking: Firewalls + Ports',task:'iptables basics, UFW, common ports (22/80/443/3306), NAT — configure firewall rules on VM.',res:[{n:'Networking Full Course',u:'https://www.youtube.com/watch?v=qiQR5rTSshw',f:1}],ty:'theory'},
+  {d:12,ph:'P1',t:'WEEKEND: Networking Lab',task:'Configure VM: static IP, custom DNS, UFW rules, test with nmap and curl. Document everything.',res:[{n:'nmap Tutorial',u:'https://www.youtube.com/watch?v=4t4kBkMsDbQ',f:1}],ty:'lab'},
+  {d:13,ph:'P1',t:'WEEKEND: AWS Account + IAM',task:'Create AWS Free Tier account. Admin IAM user, MFA, access keys, configure AWS CLI. Test with aws s3 ls.',res:[{n:'AWS Free Tier',u:'https://aws.amazon.com/free/',f:1},{n:'AWS CLI Install',u:'https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html',f:1}],ty:'lab'},
+  {d:14,ph:'P1',t:'AWS: IAM Deep Dive',task:'Users, groups, policies (inline vs managed), RBAC. Create 3 users with different permissions.',res:[{n:'FreeCodeCamp AWS',u:'https://www.youtube.com/watch?v=ulprqHHWlng',f:1},{n:'Maarek CCP Course',u:'https://www.udemy.com/course/aws-certified-cloud-practitioner-new/',f:0}],ty:'theory'},
+  {d:15,ph:'P1',t:'AWS: EC2',task:'Launch t3.micro, SSH connect, install NGINX, configure security group, create AMI, EBS snapshot.',res:[{n:'FreeCodeCamp AWS',u:'https://www.youtube.com/watch?v=ulprqHHWlng',f:1}],ty:'lab'},
+  {d:16,ph:'P1',t:'AWS: S3',task:'Create bucket, upload objects, versioning, lifecycle rule, static website hosting.',res:[{n:'AWS Skill Builder',u:'https://skillbuilder.aws/',f:1}],ty:'lab'},
+  {d:17,ph:'P1',t:'AWS: VPC Complete',task:'Custom VPC, public+private subnets, IGW, route tables, NAT Gateway. Launch EC2 in both subnets.',res:[{n:'VPC Deep Dive Nana',u:'https://www.youtube.com/watch?v=bGDMeD6kOz0',f:1}],ty:'lab'},
+  {d:18,ph:'P1',t:'AWS: RDS + Route53 + CloudFront',task:'Launch RDS MySQL, connect from EC2. Route53 hosted zone. CloudFront distribution for S3.',res:[{n:'Adrian Cantrill',u:'https://learn.cantrill.io/',f:0},{n:'FreeCodeCamp AWS',u:'https://www.youtube.com/watch?v=ulprqHHWlng',f:1}],ty:'lab'},
+  {d:19,ph:'P1',t:'WEEKEND: AWS Project #1',task:'BUILD: 2-tier web app. EC2 (NGINX+Node) + RDS MySQL in custom VPC. HTTPS via CloudFront. Push to GitHub.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'project'},
+  {d:20,ph:'P1',t:'WEEKEND: Project Polish',task:'Add Auto Scaling Group + Load Balancer to project. Test scale-out. Screenshot + full README.',res:[{n:'draw.io Diagrams',u:'https://app.diagrams.net/',f:1}],ty:'project'},
+  {d:21,ph:'P1',t:'Git: Complete',task:'init, add, commit, log, diff, stash, branches, merge, rebase, cherry-pick — terminal only.',res:[{n:'Git Full Course FCC',u:'https://www.youtube.com/watch?v=RGOj5yH7evk',f:1},{n:'Git Docs',u:'https://git-scm.com/doc',f:1}],ty:'theory'},
+  {d:22,ph:'P1',t:'GitHub + Pull Requests',task:'Repos, branch protection, PR workflow, code review, merge, issues, GitHub Projects board.',res:[{n:'GitHub Tutorial',u:'https://www.youtube.com/watch?v=RGOj5yH7evk',f:1}],ty:'theory'},
+  {d:23,ph:'P1',t:'Python: Automation Basics',task:'Variables, lists, dicts, loops, functions, file I/O, JSON. Write 5 automation scripts.',res:[{n:'Python Beginners FCC',u:'https://www.youtube.com/watch?v=_uQrJ0TkZlc',f:1},{n:'Python Docs',u:'https://docs.python.org/3/tutorial/',f:1}],ty:'theory'},
+  {d:24,ph:'P1',t:'Python + Boto3 AWS Automation',task:'Install boto3. Scripts: list EC2, create S3, upload file, describe VPCs. 5 working scripts.',res:[{n:'Boto3 Docs',u:'https://boto3.amazonaws.com/v1/documentation/api/latest/index.html',f:1},{n:'Boto3 Tutorial',u:'https://www.youtube.com/watch?v=LM-uu7M3XNs',f:1}],ty:'lab'},
+  {d:25,ph:'P1',t:'AWS CCP: Cloud Concepts',task:'IaaS/PaaS/SaaS, deployment models, shared responsibility model, AWS global infra, regions, AZs.',res:[{n:'TD CCP Free Sampler',u:'https://portal.tutorialsdojo.com/courses/free-aws-certified-cloud-practitioner-practice-exams-2020-sampler/',f:1},{n:'Maarek CCP',u:'https://www.udemy.com/course/aws-certified-cloud-practitioner-new/',f:0}],ty:'exam'},
+  {d:26,ph:'P1',t:'WEEKEND: CCP Prep',task:'All core services overview. Pricing calculator, billing, Cost Explorer, Budgets, Support plans.',res:[{n:'AWS CCP Exam Guide',u:'https://aws.amazon.com/certification/certified-cloud-practitioner/',f:1}],ty:'exam'},
+  {d:27,ph:'P1',t:'WEEKEND: CCP Mock Test 1',task:'65 questions timed (90 min). Score + review every wrong answer. Target 80%+. Note weak areas.',res:[{n:'Tutorials Dojo CCP',u:'https://www.udemy.com/course/aws-certified-cloud-practitioner-practice-tests-clf-c02/',f:0},{n:'ExamCert Free',u:'https://www.examcert.app/',f:1}],ty:'exam'},
+  {d:28,ph:'P1',t:'CCP: Security + Compliance',task:'Shared responsibility, Shield, WAF, Inspector, Macie, GuardDuty, compliance (SOC, PCI, GDPR).',res:[{n:'AWS Security Docs',u:'https://docs.aws.amazon.com/security/',f:1}],ty:'exam'},
+  {d:29,ph:'P1',t:'CCP: Billing + Architecture',task:'Well-Architected 6 pillars (intro), pricing calculator, TCO calculator, cost optimization basics.',res:[{n:'AWS Calculator',u:'https://calculator.aws/',f:1},{n:'TD Cheat Sheets',u:'https://tutorialsdojo.com/aws-cheat-sheets/',f:1}],ty:'exam'},
+  {d:30,ph:'P1',t:'CCP Mock Test 2',task:'65 questions. Must score 85%+. Every wrong → actual AWS doc page. Write flashcards for all misses.',res:[{n:'WhizLabs CCP',u:'https://www.whizlabs.com/aws-certified-cloud-practitioner/',f:0}],ty:'exam'},
+  {d:31,ph:'P1',t:'CCP: Final Revision',task:'All flashcards. 30-question speed drill. Read TD cheat sheets for every service.',res:[{n:'TD Cheat Sheets',u:'https://tutorialsdojo.com/aws-cheat-sheets/',f:1}],ty:'exam'},
+  {d:32,ph:'P1',t:'CCP Mock Test 3',task:'65q timed. Score 82%+ = book exam. <82% = 2 more days on weak areas then book.',res:[{n:'TD CCP Portal',u:'https://portal.tutorialsdojo.com/',f:1}],ty:'exam'},
+  {d:33,ph:'P1',t:'WEEKEND: AWS CCP EXAM ⭐',task:'Sit AWS CCP exam. Book via aws.training. Online proctored. Use FREE RETAKE CODE: AWSRetake2025 at checkout.',res:[{n:'AWS Certification',u:'https://aws.amazon.com/certification/',f:1}],ty:'cert'},
+  {d:34,ph:'P1',t:'WEEKEND: Start SAA + Docker Intro',task:'Install Docker. Run hello-world. Start Maarek SAA course Day 1. EC2 Advanced: placement groups.',res:[{n:'Maarek SAA',u:'https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/',f:0},{n:'Docker Install',u:'https://docs.docker.com/get-docker/',f:1}],ty:'theory'},
+  {d:35,ph:'P1',t:'AWS SAA: HA + Load Balancing',task:'ELB types (ALB/NLB/GWLB), target groups, health checks, ASG, launch templates, warm pools.',res:[{n:'Maarek SAA',u:'https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/',f:0}],ty:'theory'},
+  {d:36,ph:'P1',t:'AWS SAA: Databases',task:'RDS Multi-AZ, Aurora global/Serverless, DynamoDB DAX, ElastiCache, Redshift — when to use each.',res:[{n:'AWS DB Overview',u:'https://www.youtube.com/watch?v=RqD4nMyBazU',f:1}],ty:'theory'},
+  {d:37,ph:'P1',t:'AWS SAA: S3 Advanced',task:'Event notifications, Athena, Replication CRR/SRR, MFA Delete, Object Lock, S3 Select.',res:[{n:'Maarek SAA',u:'https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/',f:0}],ty:'theory'},
+  {d:38,ph:'P1',t:'AWS SAA: Networking',task:'VPC Peering, Transit Gateway, VPN, Direct Connect, PrivateLink, VPC Endpoints, IPv6.',res:[{n:'Networking Deep Dive',u:'https://www.youtube.com/watch?v=bGDMeD6kOz0',f:1}],ty:'theory'},
+  {d:39,ph:'P1',t:'AWS SAA: Serverless + Security',task:'Lambda advanced, API Gateway, Cognito, KMS, ACM, Secrets Manager, CloudTrail, Config.',res:[{n:'Maarek SAA',u:'https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/',f:0}],ty:'theory'},
+  {d:40,ph:'P1',t:'WEEKEND: SAA Lab + Phase 1 Review',task:'Lab: Multi-AZ RDS + ElastiCache + CloudFront + WAF. Review all Phase 1 notes. Spot the gaps.',res:[{n:'AWS Hands-on',u:'https://aws.amazon.com/getting-started/hands-on/',f:1}],ty:'lab'},
+  {d:41,ph:'P2',t:'WEEKEND: Docker Fundamentals',task:'Images, containers, Dockerfile, multi-stage builds. Containerize Flask app end to end.',res:[{n:'Nana Docker Tutorial',u:'https://www.youtube.com/watch?v=3c-iBn73dDE',f:1},{n:'Docker Docs',u:'https://docs.docker.com/',f:1}],ty:'lab'},
+  {d:42,ph:'P2',t:'Docker: Compose + ECR',task:'Docker Compose: Flask+PostgreSQL+Redis+Nginx. Push image to AWS ECR. Lifecycle policies.',res:[{n:'Compose Docs',u:'https://docs.docker.com/compose/',f:1},{n:'ECR Docs',u:'https://docs.aws.amazon.com/ecr/',f:1}],ty:'lab'},
+  {d:43,ph:'P2',t:'GitHub Actions: CI Pipeline',task:'YAML workflow, triggers, jobs, steps, secrets. Build: code→test→build Docker image→push to ECR.',res:[{n:'GHA Full Course',u:'https://www.youtube.com/watch?v=R8_veQiYBjI',f:1},{n:'GHA Docs',u:'https://docs.github.com/en/actions',f:1}],ty:'lab'},
+  {d:44,ph:'P2',t:'GitHub Actions: CD Pipeline',task:'Deploy from ECR to EC2 automatically on merge to main. Staging → prod with approval gate.',res:[{n:'GHA Tutorial',u:'https://www.youtube.com/watch?v=R8_veQiYBjI',f:1}],ty:'lab'},
+  {d:45,ph:'P2',t:'SAA: Mock Test 1',task:'65 questions timed (130 min). Score + full review. Target 75%+. Identify top 3 weak areas.',res:[{n:'TD SAA Free Sampler',u:'https://portal.tutorialsdojo.com/courses/free-aws-certified-solutions-architect-associate-practice-exams-sampler/',f:1},{n:'ExamCert SAA',u:'https://www.examcert.app/blog/free-aws-saa-c03-practice-questions-2026/',f:1}],ty:'exam'},
+  {d:46,ph:'P2',t:'SAA: Weak Area Drill',task:'Review weak areas from Mock 1. Re-watch relevant SAA sections. 30 targeted questions.',res:[{n:'Jon Bonso SAA',u:'https://www.udemy.com/course/aws-practice-exams-ultimate-aws-certified-solutions-architect-associate/',f:0}],ty:'exam'},
+  {d:47,ph:'P2',t:'WEEKEND: SAA Mock 2 + CI/CD Project',task:'Morning: SAA Mock 2 (65q timed). Afternoon: Full CI/CD project — code→GitHub→GHA→ECR→EC2.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'project'},
+  {d:48,ph:'P2',t:'WEEKEND: SAA Mock 3 + Project Polish',task:'Mock 3 full timed. Score 82%+ = book exam. Project: add Slack notification + environment strategy.',res:[{n:'TD SAA',u:'https://portal.tutorialsdojo.com/',f:0}],ty:'exam'},
+  {d:49,ph:'P2',t:'Terraform: Core Concepts',task:'IaC concepts, HCL syntax, providers, resources, variables, outputs, locals, data sources.',res:[{n:'Nana Terraform',u:'https://www.youtube.com/watch?v=7xngnjfIlK4',f:1},{n:'TF FCC Course',u:'https://www.youtube.com/watch?v=SLB_c_ayRMo',f:1},{n:'HashiCorp Docs',u:'https://developer.hashicorp.com/terraform',f:1}],ty:'theory'},
+  {d:50,ph:'P2',t:'Terraform: State + AWS Resources',task:'Remote state S3+DynamoDB, provision VPC+EC2+RDS+ELB with Terraform. Modules structure.',res:[{n:'Terraform Registry',u:'https://registry.terraform.io/',f:1}],ty:'lab'},
+  {d:51,ph:'P2',t:'Terraform: Modules + Workspaces',task:'Create reusable VPC module, EC2 module. Workspaces for dev/staging/prod environments.',res:[{n:'TF Docs Modules',u:'https://developer.hashicorp.com/terraform/language/modules',f:1}],ty:'lab'},
+  {d:52,ph:'P2',t:'SAA: Final Revision',task:'All flashcards + TD cheat sheets. 30q speed drill. Well-Architected 6 pillars deep review.',res:[{n:'WAF Whitepaper',u:'https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html',f:1}],ty:'exam'},
+  {d:53,ph:'P2',t:'SAA: Final Mock (130 min timed)',task:'Full 65q simulation. No breaks. Score + review. If 80%+ you are ready. Book the exam.',res:[{n:'Jon Bonso SAA',u:'https://www.udemy.com/course/aws-practice-exams-ultimate-aws-certified-solutions-architect-associate/',f:0}],ty:'exam'},
+  {d:54,ph:'P2',t:'WEEKEND: SAA EXAM ⭐',task:'AWS Solutions Architect Associate exam. You are prepared. Execute. Then celebrate.',res:[{n:'AWS Certification',u:'https://aws.amazon.com/certification/',f:1}],ty:'cert'},
+  {d:55,ph:'P2',t:'WEEKEND: Terraform Project',task:'PROJECT: Full 3-tier AWS infra — VPC+EC2+RDS+ELB+ASG+S3 all with Terraform. Remote state. GitHub.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'project'},
+  {d:56,ph:'P2',t:'Kubernetes: Architecture + Pods',task:'Control plane, nodes, kubelet, kube-proxy. Kind cluster locally. Pods, kubectl basics.',res:[{n:'Nana K8s Full',u:'https://www.youtube.com/watch?v=X48VuDVv0do',f:1},{n:'K8s Docs',u:'https://kubernetes.io/docs/',f:1}],ty:'lab'},
+  {d:57,ph:'P2',t:'Kubernetes: Deployments + Services',task:'Deployments, replicas, rolling updates, rollback. ClusterIP, NodePort, LoadBalancer.',res:[{n:'KodeKloud K8s Free',u:'https://kodekloud.com/courses/kubernetes-for-the-absolute-beginners-hands-on/',f:1}],ty:'lab'},
+  {d:58,ph:'P2',t:'Kubernetes: ConfigMaps + Ingress + Helm',task:'ConfigMaps, Secrets. Nginx Ingress. Helm: install, values.yaml, upgrade, rollback.',res:[{n:'Helm Docs',u:'https://helm.sh/docs/',f:1},{n:'Helm Tutorial',u:'https://www.youtube.com/watch?v=-ykwb1d0DXU',f:1}],ty:'lab'},
+  {d:59,ph:'P2',t:'AWS EKS Setup',task:'Create EKS cluster with eksctl, node groups, IRSA, AWS Load Balancer Controller.',res:[{n:'EKS Workshop',u:'https://www.eksworkshop.com/',f:1},{n:'EKS Docs',u:'https://docs.aws.amazon.com/eks/',f:1}],ty:'lab'},
+  {d:60,ph:'P2',t:'WEEKEND: K8s + EKS Project',task:'PROJECT: 3-microservice app on EKS. Terraform provisions cluster. Helm deploys. GHA CI/CD. GitHub.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'project'},
+  {d:61,ph:'P2',t:'WEEKEND: LAUNCH UPWORK PROFILE',task:'Create Upwork profile NOW. Title: "AWS DevOps Engineer | EKS | Terraform | CI/CD". Send 3 proposals today.',res:[{n:'Upwork',u:'https://www.upwork.com',f:1},{n:'Fiverr',u:'https://www.fiverr.com',f:1}],ty:'project'},
+  {d:62,ph:'P2',t:'Monitoring: Prometheus + Grafana',task:'Install Prometheus+Grafana on EKS. PromQL: rate(), sum by(), histogram_quantile(). Dashboard.',res:[{n:'Nana Prometheus',u:'https://www.youtube.com/watch?v=h4Sl21AKiDg',f:1},{n:'Grafana Docs',u:'https://grafana.com/docs/',f:1}],ty:'lab'},
+  {d:63,ph:'P2',t:'AWS CloudWatch Deep Dive',task:'Custom metrics, Logs Insights queries, Container Insights for EKS, alarms, dashboards.',res:[{n:'CloudWatch Docs',u:'https://docs.aws.amazon.com/cloudwatch/',f:1}],ty:'lab'},
+  {d:64,ph:'P2',t:'Jenkins CI/CD',task:'Install Jenkins on EC2, Jenkinsfile pipelines, credentials, Docker integration, shared libraries.',res:[{n:'Jenkins Full Course',u:'https://www.youtube.com/watch?v=pMO26j2OUME',f:1},{n:'Jenkins Docs',u:'https://www.jenkins.io/doc/',f:1}],ty:'lab'},
+  {d:65,ph:'P2',t:'Ansible: Playbooks + AWS',task:'Install Ansible, inventory, playbooks, roles. Playbook to install Docker+NGINX on 3 EC2s.',res:[{n:'Nana Ansible',u:'https://www.youtube.com/watch?v=1id6ERvfozo',f:1},{n:'Ansible Docs',u:'https://docs.ansible.com/',f:1}],ty:'lab'},
+  {d:66,ph:'P2',t:'AWS Lambda + Serverless',task:'Lambda triggers (S3, SQS, API GW), layers, concurrency, DLQ, destinations.',res:[{n:'Serverless Land',u:'https://serverlessland.com/',f:1},{n:'Lambda Docs',u:'https://docs.aws.amazon.com/lambda/',f:1}],ty:'lab'},
+  {d:67,ph:'P2',t:'WEEKEND: Full DevOps Pipeline',task:'CAPSTONE: Code→GitHub→Jenkins→Docker→ECR→Ansible deploy to EC2s + EKS. Full monitoring stack.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'project'},
+  {d:68,ph:'P2',t:'WEEKEND: Serverless Project',task:'PROJECT: REST API — Lambda+API Gateway+DynamoDB+S3+Cognito. Full CI/CD. GitHub + LinkedIn post.',res:[{n:'Serverless Framework',u:'https://www.serverless.com/',f:1}],ty:'project'},
+  {d:69,ph:'P2',t:'AWS SQS + SNS + EventBridge',task:'SQS standard+FIFO, DLQ. SNS fan-out. EventBridge rules+targets+scheduling.',res:[{n:'Event-Driven AWS',u:'https://www.youtube.com/watch?v=97q30JjEq9Y',f:1}],ty:'lab'},
+  {d:70,ph:'P2',t:'AWS CodePipeline + CodeBuild',task:'Native CI/CD: CodePipeline stages, CodeBuild buildspec.yml, CodeDeploy blue/green, appspec.',res:[{n:'CodePipeline Docs',u:'https://docs.aws.amazon.com/codepipeline/',f:1},{n:'AWS DevOps Blog',u:'https://aws.amazon.com/blogs/devops/',f:1}],ty:'lab'},
+  {d:71,ph:'P2',t:'Security: IAM Advanced + Secrets',task:'IAM Access Analyzer, permission boundaries, Secrets Manager rotation, Parameter Store hierarchy.',res:[{n:'AWS Security Docs',u:'https://docs.aws.amazon.com/security/',f:1}],ty:'theory'},
+  {d:72,ph:'P2',t:'DevOps Pro Prep: SDLC Automation',task:'CodePipeline advanced, multi-stage, manual approvals, event-driven pipelines, OpsWorks.',res:[{n:'Maarek DevOps Pro',u:'https://www.udemy.com/course/aws-certified-devops-engineer-professional-hands-on/',f:0}],ty:'exam'},
+  {d:73,ph:'P2',t:'DevOps Pro Prep: Config + Monitoring',task:'SSM Session Manager, Patch Manager, Automation. X-Ray, CloudWatch anomaly, Incident Manager.',res:[{n:'Maarek DevOps Pro',u:'https://www.udemy.com/course/aws-certified-devops-engineer-professional-hands-on/',f:0}],ty:'exam'},
+  {d:74,ph:'P2',t:'WEEKEND: Portfolio + LinkedIn',task:'3 GitHub projects: polished READMEs, architecture diagrams. LinkedIn: full profile optimization.',res:[{n:'draw.io',u:'https://app.diagrams.net/',f:1},{n:'LinkedIn',u:'https://linkedin.com',f:1}],ty:'project'},
+  {d:75,ph:'P2',t:'WEEKEND: Resume + Job Apps Batch 1',task:'1-page ATS resume done. Apply to 10 jobs: LinkedIn, Naukri, Wellfound. Tailored cover letters.',res:[{n:'LinkedIn Jobs',u:'https://linkedin.com/jobs',f:1},{n:'Naukri',u:'https://naukri.com',f:1},{n:'Wellfound',u:'https://wellfound.com',f:1}],ty:'project'},
+  {d:76,ph:'P2',t:'DevOps Pro: CloudFormation Advanced',task:'Nested stacks, StackSets, change sets, drift detection, custom resources, macros, transforms.',res:[{n:'CloudFormation Docs',u:'https://docs.aws.amazon.com/cloudformation/',f:1}],ty:'exam'},
+  {d:77,ph:'P2',t:'DevOps Pro: Deployments',task:'Canary, blue/green (Lambda/ECS/CodeDeploy), weighted routing, feature flags, AppConfig.',res:[{n:'AWS Deployment Guide',u:'https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/welcome.html',f:1}],ty:'exam'},
+  {d:78,ph:'P2',t:'DevOps Pro Mock Test 1',task:'75 questions timed (180 min). Score + full review. Target 75%+. Every wrong → AWS documentation.',res:[{n:'TD DevOps Pro',u:'https://www.udemy.com/course/aws-devops-engineer-professional-practice-exams/',f:0}],ty:'exam'},
+  {d:79,ph:'P2',t:'DevOps Pro Weak Area Drill',task:'Drill weak areas from Mock 1. Re-watch relevant sections. 30 targeted questions.',res:[{n:'Maarek DevOps Pro',u:'https://www.udemy.com/course/aws-certified-devops-engineer-professional-hands-on/',f:0}],ty:'exam'},
+  {d:80,ph:'P2',t:'WEEKEND: DevOps Pro Mock 2',task:'75 questions. Focus on weak areas. All wrong → AWS docs. Score target 80%.',res:[{n:'TutorialsDojo',u:'https://portal.tutorialsdojo.com/',f:0}],ty:'exam'},
+  {d:81,ph:'P2',t:'WEEKEND: DevOps Pro Mock 3 (Final)',task:'75q timed simulation (180 min). Score 82%+ = book exam. Anything lower = 2 more days review.',res:[{n:'TutorialsDojo',u:'https://portal.tutorialsdojo.com/',f:0}],ty:'exam'},
+  {d:82,ph:'P3',t:'DevOps Pro Final Revision',task:'Flashcards sprint. All TD cheat sheets for DevOps Pro topics. 30q speed drill.',res:[{n:'TD Cheat Sheets',u:'https://tutorialsdojo.com/aws-cheat-sheets/',f:1}],ty:'exam'},
+  {d:83,ph:'P3',t:'WEEKEND: AWS DEVOPS PRO EXAM ⭐',task:'AWS DevOps Engineer Professional exam. You have prepared 82 days for this. Execute.',res:[{n:'AWS Certification',u:'https://aws.amazon.com/certification/',f:1}],ty:'cert'},
+  {d:84,ph:'P3',t:'WEEKEND: Portfolio Final Polish',task:'All 4 projects: complete README + architecture diagrams + demo video. GitHub profile README.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'project'},
+  {d:85,ph:'P3',t:'Advanced: GitOps + ArgoCD',task:'Install ArgoCD on EKS. App of Apps pattern. Sync strategies. Automated image update.',res:[{n:'ArgoCD Docs',u:'https://argo-cd.readthedocs.io/',f:1},{n:'ArgoCD Tutorial',u:'https://www.youtube.com/watch?v=MeU5_k9ssrs',f:1}],ty:'lab'},
+  {d:86,ph:'P3',t:'Advanced: DevSecOps',task:'Trivy image scanning, Semgrep SAST, secrets detection, SBOM, add security gates to pipeline.',res:[{n:'Trivy',u:'https://github.com/aquasecurity/trivy',f:1},{n:'OWASP DevSecOps',u:'https://owasp.org/www-project-devsecops-guideline/',f:1}],ty:'lab'},
+  {d:87,ph:'P3',t:'Advanced: AWS Cost Optimization',task:'Cost Explorer, Trusted Advisor, right-sizing, Savings Plans. This skill = freelance revenue.',res:[{n:'AWS Cost Mgmt',u:'https://aws.amazon.com/aws-cost-management/',f:1}],ty:'theory'},
+  {d:88,ph:'P3',t:'Interview Prep: System Design',task:'Design: CI/CD pipeline, microservices on EKS, multi-region DR. Draw diagrams. Explain out loud.',res:[{n:'System Design Primer',u:'https://github.com/donnemartin/system-design-primer',f:1}],ty:'theory'},
+  {d:89,ph:'P3',t:'Interview Prep: K8s Troubleshooting',task:'Practice: CrashLoopBackOff, OOMKilled, ImagePullBackOff, PVC pending — debug without Googling.',res:[{n:'DevOps Interview Q',u:'https://github.com/bregman-arie/devops-exercises',f:1}],ty:'theory'},
+  {d:90,ph:'P3',t:'WEEKEND: Mock Interview 1',task:'Pramp.com: 60-min full mock. Record yourself. Behavioral + technical + system design questions.',res:[{n:'Pramp',u:'https://www.pramp.com/',f:1},{n:'Interviewing.io',u:'https://interviewing.io/',f:1}],ty:'project'},
+  {d:91,ph:'P3',t:'WEEKEND: GCC Research + Apply',task:'Research GCCs: Amazon India, Microsoft, JPMorgan, Goldman Sachs Tech, Walmart Global Tech. Apply 10 jobs.',res:[{n:'LinkedIn Jobs',u:'https://linkedin.com/jobs',f:1},{n:'Naukri',u:'https://naukri.com',f:1}],ty:'project'},
+  {d:92,ph:'P3',t:'SRE Fundamentals',task:'SLI/SLO/SLA, error budgets, toil, incident management, blameless post-mortems, runbooks.',res:[{n:'Google SRE Book',u:'https://sre.google/sre-book/table-of-contents/',f:1}],ty:'theory'},
+  {d:93,ph:'P3',t:'Platform Engineering',task:'IDPs, Backstage intro, golden paths, self-service infra. Biggest hiring trend in DevOps 2026.',res:[{n:'Backstage Docs',u:'https://backstage.io/docs/',f:1},{n:'Platform Eng',u:'https://platformengineering.org/',f:1}],ty:'theory'},
+  {d:94,ph:'P3',t:'Write Blog Post: Your Journey',task:'Write "How I got AWS DevOps Pro in 83 days" — publish on LinkedIn + Dev.to + Medium.',res:[{n:'Dev.to',u:'https://dev.to',f:1},{n:'Medium',u:'https://medium.com',f:1}],ty:'project'},
+  {d:95,ph:'P3',t:'Upwork: Active Proposals',task:'Send 3 Upwork proposals today. Niche: "AWS EKS setup" or "AWS cost audit" — $300–800 projects.',res:[{n:'Upwork',u:'https://www.upwork.com',f:1}],ty:'project'},
+  {d:96,ph:'P3',t:'WEEKEND: Mock Interview 2 + Apply',task:'Mock interview 2 (Pramp). Apply 10 more jobs. Cold DM 5 hiring managers on LinkedIn (not HR).',res:[{n:'Pramp',u:'https://www.pramp.com/',f:1},{n:'LinkedIn',u:'https://linkedin.com',f:1}],ty:'project'},
+  {d:97,ph:'P3',t:'WEEKEND: Technical Deep Dive Practice',task:'Live: Write Terraform VPC from scratch (no Google). Write boto3 EC2 inventory script. Time yourself.',res:[{n:'HackerRank',u:'https://www.hackerrank.com/',f:1}],ty:'lab'},
+  {d:98,ph:'P3',t:'Behavioral Interview Prep',task:'STAR method: write 6 stories — failure, challenge, leadership, conflict, innovation. 200 words each.',res:[{n:'STAR Guide',u:'https://www.indeed.com/career-advice/interviewing/how-to-use-the-star-interview-response-technique',f:1}],ty:'theory'},
+  {d:99,ph:'P3',t:'Community + Network',task:'Answer 3 Stack Overflow Q. Comment on 5 cloud LinkedIn posts. Join AWS User Group Bengaluru.',res:[{n:'AWS User Groups',u:'https://aws.amazon.com/developer/community/usergroups/',f:1},{n:'Stack Overflow',u:'https://stackoverflow.com',f:1}],ty:'project'},
+  {d:100,ph:'P3',t:'Salary Research + Negotiation Prep',task:'Glassdoor, LinkedIn Salary, levels.fyi for AWS DevOps Bengaluru. Know: ₹10–25L fresher range.',res:[{n:'Glassdoor India',u:'https://www.glassdoor.co.in',f:1},{n:'LinkedIn Salary',u:'https://linkedin.com/salary',f:1}],ty:'theory'},
+  {d:101,ph:'P3',t:'WEEKEND: Mock Interview 3 (Technical)',task:'60-min: Kubernetes debug scenario + Terraform live coding + system design. Record + review.',res:[{n:'Pramp',u:'https://www.pramp.com/',f:1}],ty:'project'},
+  {d:102,ph:'P3',t:'WEEKEND: Final Job Application Push',task:'Apply 15 jobs total this weekend. Follow up on previous applications (Week 10+). 5 more Upwork proposals.',res:[{n:'LinkedIn Jobs',u:'https://linkedin.com/jobs',f:1},{n:'Wellfound',u:'https://wellfound.com',f:1}],ty:'project'},
+  {d:103,ph:'P3',t:'Multi-Cloud Overview',task:'GCP vs AWS comparison. Azure basics. Terraform for GCP intro. Know concepts, not depth yet.',res:[{n:'GCP Free Tier',u:'https://cloud.google.com/free',f:1},{n:'Azure Free',u:'https://azure.microsoft.com/free',f:1}],ty:'theory'},
+  {d:104,ph:'P3',t:'Advanced: Kubernetes Deep Debug',task:'Debug: NetworkPolicy issues, PVC binding, RBAC 403, pod scheduling constraints. No hints.',res:[{n:'K8s Troubleshooting',u:'https://kubernetes.io/docs/tasks/debug/',f:1}],ty:'lab'},
+  {d:105,ph:'P3',t:'DevSecOps Project',task:'Full pipeline with Trivy scanning, Semgrep SAST, secrets detection — auto-fail on critical CVEs.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'project'},
+  {d:106,ph:'P3',t:'WEEKEND: Final Portfolio Review',task:'Peer review on Reddit r/devops or Discord. Apply feedback. Verify all GitHub links work + READMEs.',res:[{n:'r/devops',u:'https://reddit.com/r/devops',f:1}],ty:'project'},
+  {d:107,ph:'P3',t:'WEEKEND: Final Job Applications',task:'10 targeted job apps this weekend. Research each company first. Custom 3-line cover note.',res:[{n:'LinkedIn',u:'https://linkedin.com/jobs',f:1},{n:'Naukri',u:'https://naukri.com',f:1}],ty:'project'},
+  {d:108,ph:'P3',t:'Interview: Offer Negotiation Practice',task:'Practice: "The offer is ₹10L. I was expecting ₹14–16L based on AWS DevOps Pro + EKS exp." Role-play.',res:[{n:'Glassdoor',u:'https://www.glassdoor.co.in',f:1}],ty:'theory'},
+  {d:109,ph:'P3',t:'Upwork + Freelance Final Push',task:'5 proposals today. Cold email 3 Bengaluru startups. Niche pitch: "I\'ll audit your AWS bill."',res:[{n:'Upwork',u:'https://www.upwork.com',f:1}],ty:'project'},
+  {d:110,ph:'P3',t:'Year 2 Planning',task:'Map next 6 months: CKA cert, Azure AZ-104, FinOps, SRE specialization, salary target ₹20L+.',res:[{n:'CKA Exam',u:'https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/',f:1}],ty:'theory'},
+  {d:111,ph:'P3',t:'WEEKEND: Mock Interview 4 (Final)',task:'Full 60-min interview: behavioral + technical + system design + live Terraform. Record. Review every answer.',res:[{n:'Pramp',u:'https://www.pramp.com/',f:1},{n:'interviewing.io',u:'https://interviewing.io/',f:1}],ty:'project'},
+  {d:112,ph:'P3',t:'WEEKEND: Final Applications + Follow-up',task:'10 applications. Follow up every application 10+ days old. LinkedIn DM to recruiter who viewed profile.',res:[{n:'LinkedIn',u:'https://linkedin.com',f:1}],ty:'project'},
+  {d:113,ph:'P3',t:'Build: Something New',task:'Start a new weekend project: AWS cost dashboard, K8s auto-scaler demo, or GitOps showcase.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'lab'},
+  {d:114,ph:'P3',t:'Documentation + Knowledge Base',task:'Write internal doc: "How to set up EKS from scratch." Post on Dev.to. Shows expertise.',res:[{n:'Dev.to',u:'https://dev.to',f:1}],ty:'project'},
+  {d:115,ph:'P3',t:'Networking: LinkedIn + Community',task:'Connect with 10 cloud engineers. Engage on 5 posts. Post your Day 115 update.',res:[{n:'LinkedIn',u:'https://linkedin.com',f:1}],ty:'project'},
+  {d:116,ph:'P3',t:'WEEKEND: Keep Building + Applying',task:'New GitHub commit. 5 job apps. 3 Upwork proposals. Keep the momentum.',res:[{n:'LinkedIn',u:'https://linkedin.com/jobs',f:1},{n:'Upwork',u:'https://www.upwork.com',f:1}],ty:'project'},
+  {d:117,ph:'P3',t:'WEEKEND: Reflect + Plan Next 120',task:'What worked. What didn\'t. What you earned (cert+skills+income). Set Day 121–240 goals.',res:[{n:'Your GitHub',u:'https://github.com',f:1}],ty:'project'},
+  {d:118,ph:'P3',t:'Keep Applying Until Hired',task:'This is a process, not a deadline. Keep: 10 apps/week + 3 Upwork/week + 1 GitHub commit/week.',res:[{n:'LinkedIn Jobs',u:'https://linkedin.com/jobs',f:1}],ty:'project'},
+  {d:119,ph:'P3',t:'Keep Building Until Hired',task:'Every week of code is another signal to employers. Stay visible. Stay building.',res:[{n:'GitHub',u:'https://github.com',f:1}],ty:'lab'},
+  {d:120,ph:'P3',t:'DAY 120 — YOU MADE IT ⭐',task:'You have AWS CCP + SAA + DevOps Pro. 4 GitHub projects. Active applications. You will win.',res:[{n:'Your GitHub Portfolio',u:'https://github.com',f:1}],ty:'project'},
+];
+
+var RESOURCES=[
+  {icon:'🎬',n:'FreeCodeCamp – AWS Full Course',f:1,for:'AWS Core + CCP',desc:'12-hour AWS course covering all core services. Best free starting point.',u:'https://www.youtube.com/watch?v=ulprqHHWlng'},
+  {icon:'⚡',n:'Stephane Maarek – AWS SAA',f:0,for:'AWS SAA Exam',desc:'Best SAA course. 500K+ students. Buy during Udemy sale for ₹399. Non-negotiable.',u:'https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/'},
+  {icon:'⚡',n:'Stephane Maarek – DevOps Pro',f:0,for:'AWS DevOps Pro Exam',desc:'Only DevOps Pro course worth buying. Deep DOP-C02 coverage. ₹399 on sale.',u:'https://www.udemy.com/course/aws-certified-devops-engineer-professional-hands-on/'},
+  {icon:'🧪',n:'Jon Bonso – SAA Practice Tests',f:0,for:'AWS SAA Exam',desc:'390 questions, 6 full exams. 10% harder than real exam. Gold standard for SAA prep.',u:'https://www.udemy.com/course/aws-practice-exams-ultimate-aws-certified-solutions-architect-associate/'},
+  {icon:'🧪',n:'Tutorials Dojo – CCP Free Sampler',f:1,for:'AWS CCP Exam',desc:'30 free CCP questions. Timed + review mode. Best quality free CCP questions.',u:'https://portal.tutorialsdojo.com/courses/free-aws-certified-cloud-practitioner-practice-exams-2020-sampler/'},
+  {icon:'📋',n:'Tutorials Dojo – Cheat Sheets',f:1,for:'All Exams',desc:'Best AWS cheat sheets for every service. Read before every exam.',u:'https://tutorialsdojo.com/aws-cheat-sheets/'},
+  {icon:'🧪',n:'ExamCert – SAA Free 300+ Questions',f:1,for:'AWS SAA Exam',desc:'300+ free realistic SAA questions. Good for daily question drills.',u:'https://www.examcert.app/blog/free-aws-saa-c03-practice-questions-2026/'},
+  {icon:'🎬',n:'Nana – Docker Complete Tutorial',f:1,for:'Docker',desc:'Best Docker tutorial on YouTube. Containers, Dockerfile, Compose, volumes.',u:'https://www.youtube.com/watch?v=3c-iBn73dDE'},
+  {icon:'🎬',n:'Nana – Kubernetes Full Course',f:1,for:'Kubernetes',desc:'4-hour K8s crash course. Pods, deployments, services, ingress, Helm, EKS.',u:'https://www.youtube.com/watch?v=X48VuDVv0do'},
+  {icon:'🎬',n:'Nana – Terraform Course',f:1,for:'Terraform',desc:'Complete Terraform. HCL, providers, modules, remote state, CI/CD.',u:'https://www.youtube.com/watch?v=7xngnjfIlK4'},
+  {icon:'🎬',n:'FreeCodeCamp – Terraform Full',f:1,for:'Terraform',desc:'5-hour Terraform course. AWS provider, modules, workspaces.',u:'https://www.youtube.com/watch?v=SLB_c_ayRMo'},
+  {icon:'🎬',n:'FreeCodeCamp – Git Full Course',f:1,for:'Git',desc:'4-hour complete Git. Branching, merging, rebase, GitHub workflows.',u:'https://www.youtube.com/watch?v=RGOj5yH7evk'},
+  {icon:'🎬',n:'FreeCodeCamp – Python Beginners',f:1,for:'Python + Boto3',desc:'5-hour Python. Variables, functions, files, OOP. Foundation for AWS automation.',u:'https://www.youtube.com/watch?v=_uQrJ0TkZlc'},
+  {icon:'🎬',n:'Nana – Prometheus + Grafana',f:1,for:'Monitoring',desc:'Complete Prometheus+Grafana. PromQL, dashboards, alertmanager.',u:'https://www.youtube.com/watch?v=h4Sl21AKiDg'},
+  {icon:'🎬',n:'FreeCodeCamp – Jenkins Full',f:1,for:'Jenkins CI/CD',desc:'5-hour Jenkins. Pipelines, Jenkinsfile, Docker, credentials.',u:'https://www.youtube.com/watch?v=pMO26j2OUME'},
+  {icon:'🎬',n:'Nana – Ansible Course',f:1,for:'Config Management',desc:'Ansible crash course. Inventory, playbooks, roles, AWS dynamic inventory.',u:'https://www.youtube.com/watch?v=1id6ERvfozo'},
+  {icon:'🎬',n:'GitHub Actions Full Course',f:1,for:'CI/CD',desc:'Complete GitHub Actions. YAML, secrets, matrix builds, Docker integration.',u:'https://www.youtube.com/watch?v=R8_veQiYBjI'},
+  {icon:'🔧',n:'EKS Workshop (Official)',f:1,for:'AWS EKS',desc:'Official AWS EKS hands-on workshop. Cluster, autoscaling, IRSA, monitoring.',u:'https://www.eksworkshop.com/'},
+  {icon:'🔧',n:'KodeKloud K8s Free',f:1,for:'Kubernetes Labs',desc:'Interactive browser-based K8s labs. Beginner-friendly terminal.',u:'https://kodekloud.com/courses/kubernetes-for-the-absolute-beginners-hands-on/'},
+  {icon:'🔧',n:'AWS Skill Builder',f:1,for:'All AWS Topics',desc:'Official AWS learning platform. 500+ free courses and digital badges.',u:'https://skillbuilder.aws/'},
+  {icon:'📘',n:'Google SRE Book',f:1,for:'SRE Concepts',desc:'The Bible of SRE. Free online. Read for senior DevOps/SRE interviews.',u:'https://sre.google/sre-book/table-of-contents/'},
+  {icon:'🔧',n:'DevOps Interview Q (GitHub)',f:1,for:'Interview Prep',desc:'2000+ DevOps interview questions with answers. Practice daily from Day 85.',u:'https://github.com/bregman-arie/devops-exercises'},
+  {icon:'🔧',n:'System Design Primer',f:1,for:'System Design',desc:'250K GitHub stars. Complete system design. Must-read before interviews.',u:'https://github.com/donnemartin/system-design-primer'},
+  {icon:'🔧',n:'ArgoCD Tutorial – Nana',f:1,for:'GitOps',desc:'ArgoCD App of Apps, sync policies, automated rollouts on EKS.',u:'https://www.youtube.com/watch?v=MeU5_k9ssrs'},
+  {icon:'🔧',n:'AWS Well-Architected Framework',f:1,for:'Architecture',desc:'Official AWS whitepaper. 6 pillars. Read before SAA and DevOps Pro exams.',u:'https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html'},
+  {icon:'🔧',n:'NetworkChuck Linux Playlist',f:1,for:'Linux',desc:'Beginner-friendly Linux series. All basic and intermediate commands.',u:'https://www.youtube.com/playlist?list=PLIhvC56v63IJIujb5cyE13oLuyORZpdkL'},
+  {icon:'🔧',n:'Boto3 Official Docs',f:1,for:'Python AWS',desc:'Official AWS SDK for Python. Best reference for automating AWS.',u:'https://boto3.amazonaws.com/v1/documentation/api/latest/index.html'},
+  {icon:'🔧',n:'Pramp – Free Mock Interviews',f:1,for:'Interview Practice',desc:'Free peer mock interviews. Record yourself. Use from Day 90.',u:'https://www.pramp.com/'},
+];
+
+var STRATS=[
+  {n:'01',t:'Portfolio Beats Resume',b:'In a slow market, 3 real GitHub projects with working demos beat 100 resume bullets. Every employer clicks GitHub. <strong>Star projects: full CI/CD + EKS + Terraform + monitoring all in one.</strong>'},
+  {n:'02',t:'Certs Skip the Queue',b:'AWS SAA + DevOps Pro gets your resume past ATS and into human hands. <strong>These 2 certs alone move you from "maybe" to shortlist</strong> in a slow hiring market.'},
+  {n:'03',t:'Target GCCs Not Just Startups',b:'In 2026, <strong>GCCs are the biggest steady cloud employers</strong>: Amazon, Google, JPMorgan, Goldman Sachs Tech, Walmart, Deutsche Bank, Microsoft India. They hire in slow markets.'},
+  {n:'04',t:'Freelance from Day 60',b:'<strong>"AWS cost audit" or "EKS cluster setup" = $300–$1000 Upwork projects.</strong> Start applying Day 60. Revenue builds confidence and fills the gap while job hunting.'},
+  {n:'05',t:'LinkedIn DMs > Job Boards',b:'80% of cloud jobs aren\'t posted. <strong>Connect with hiring managers directly</strong> (not HR). DM: "I saw your team uses EKS — here\'s a project I built." 5 DMs/week minimum.'},
+  {n:'06',t:'Niche = Higher Pay',b:'Don\'t be "cloud engineer." Be <strong>"AWS EKS + Terraform specialist"</strong> or <strong>"AWS DevOps cost optimization expert."</strong> Niche is searchable and commands higher rates.'},
+  {n:'07',t:'Never Stop Building',b:'Apply while building. Even while interviewing, push GitHub commits. <strong>A candidate with recent activity looks 10x more hireable</strong> than one with last commit 2 months ago.'},
+  {n:'08',t:'Community = Job Leads',b:'<strong>AWS User Group Bengaluru</strong>, KubeCon (online, free), DevOpsDays — 30% of jobs come from community connections, not applications. Attend and contribute.'},
+];
+
+var TIMELINE=[
+  {ph:'Days 1–33',t:'Foundation + AWS CCP Certified',b:'Linux, networking, Python, AWS 8 core services, Git. CCP exam passed. GitHub: 2 projects.',dot:'#4d94ff'},
+  {ph:'Days 34–54',t:'DevOps Core + AWS SAA Certified',b:'Docker, CI/CD, Terraform, Kubernetes, EKS. SAA exam passed. GitHub: 4 projects.',dot:'#00e5a0'},
+  {ph:'Days 55–83',t:'Pro Level + AWS DevOps Pro Certified',b:'Jenkins, Ansible, monitoring, serverless, DevSecOps, ArgoCD. DevOps Pro passed. Portfolio complete.',dot:'#f5a623'},
+  {ph:'Days 60+ (Parallel)',t:'Freelancing + Job Hunt Starts',b:'Upwork live. LinkedIn optimized. 10 jobs/week. Freelance proposals every day. First income possible by Day 90.',dot:'#ff4d6d'},
+  {ph:'Days 84–120',t:'Full Market Mode',b:'Applications, interviews, mock practice, community, personal brand. Offer or freelance client by Day 120.',dot:'#b48ead'},
+];
+
+var RULES=[
+  {n:'01',t:'<strong>Build every weekend. No exceptions.</strong> One weekend watching without building = one weekend wasted.'},
+  {n:'02',t:'<strong>Never move to next topic until current is deployed</strong> on real AWS. Watching ≠ knowing.'},
+  {n:'03',t:'<strong>GitHub commit every weekend minimum.</strong> Public from Day 1. Employers Google you.'},
+  {n:'04',t:'<strong>Exams: 2 weeks study → 1 week mocks → sit exam.</strong> No postponing. Book the date and commit.'},
+  {n:'05',t:'<strong>Start applying Day 60, not Day 120.</strong> The market rewards early movers.'},
+  {n:'06',t:'<strong>Never skip 2 consecutive days.</strong> One day off = rest. Two days = breaking the habit.'},
+  {n:'07',t:'<strong>LinkedIn post every 2 weeks</strong> — what you built, what you learned. Your brand = salary negotiation.'},
+  {n:'08',t:'<strong>Freelance before ready.</strong> You\'ll never feel ready. Send the proposal anyway.'},
+];
+
+var CHECKS=[
+  {id:'study',t:"Completed today's topic",tag:'Core'},
+  {id:'lab',t:'Did hands-on lab (30 min min)',tag:'Lab'},
+  {id:'notes',t:'Wrote notes in my own words',tag:'Notes'},
+  {id:'github',t:'Pushed GitHub commit',tag:'Git'},
+  {id:'questions',t:'Answered 5+ practice questions',tag:'Quiz'},
+  {id:'plan',t:"Planned tomorrow's exact task",tag:'Plan'},
+];
+
+var CERTS=[
+  {icon:'☁️',n:'AWS Cloud Practitioner (CCP)',when:'Target: Day 33',id:'ccp'},
+  {icon:'🏗️',n:'AWS Solutions Architect Associate',when:'Target: Day 54',id:'saa'},
+  {icon:'⚙️',n:'AWS DevOps Engineer Professional',when:'Target: Day 83',id:'dop'},
+];
+
+var WEEKS=[
+  {r:[1,5],l:'Week 1',f:'Linux Command Line'},
+  {r:[6,12],l:'Week 2',f:'Bash + Networking'},
+  {r:[13,19],l:'Week 3',f:'AWS Core Services'},
+  {r:[20,26],l:'Week 4',f:'Git + Python + CCP Prep'},
+  {r:[27,33],l:'Week 5',f:'CCP Exam Week ⭐'},
+  {r:[34,40],l:'Week 6',f:'SAA Start + Docker Intro'},
+  {r:[41,47],l:'Week 7',f:'Docker + CI/CD'},
+  {r:[48,54],l:'Week 8',f:'SAA Exam Week ⭐'},
+  {r:[55,61],l:'Week 9',f:'Terraform + K8s + UPWORK LIVE'},
+  {r:[62,68],l:'Week 10',f:'K8s + Monitoring + Jenkins'},
+  {r:[69,75],l:'Week 11',f:'Serverless + CodePipeline + Jobs'},
+  {r:[76,82],l:'Week 12',f:'DevOps Pro Prep + Apply'},
+  {r:[83,89],l:'Week 13',f:'DevOps Pro Exam ⭐ + Advanced'},
+  {r:[90,96],l:'Week 14',f:'Portfolio + Interviews + Jobs'},
+  {r:[97,103],l:'Week 15',f:'Final Prep + Applications'},
+  {r:[104,110],l:'Week 16',f:'Build + Apply + Freelance'},
+  {r:[111,117],l:'Week 17',f:'Final Push + Offers'},
+  {r:[118,120],l:'Week 18',f:'Keep Going Until Hired'},
+];
+
+var PHASE_C={P1:'#4d94ff',P2:'#00e5a0',P3:'#f5a623'};
+var TYPE_CSS={theory:'tg-theory',lab:'tg-lab',exam:'tg-exam',cert:'tg-cert',project:'tg-project'};
+
+// RENDER PLAN
+function renderPlan(){
+  var body=document.getElementById('plan-body');
+  body.innerHTML='';
+  var lastW=-1;
+  PLAN.forEach(function(row){
+    var wi=WEEKS.findIndex(function(w){return row.d>=w.r[0]&&row.d<=w.r[1];});
+    if(wi!==lastW){
+      lastW=wi;
+      var w=WEEKS[wi];
+      var ph=PLAN.find(function(p){return p.d===w.r[0];}).ph;
+      var sep=document.createElement('div');
+      sep.className='wsep';
+      sep.innerHTML='<span class="wsep-l">'+w.l+' · Days '+w.r[0]+'–'+w.r[1]+'</span><span class="wsep-f">'+w.f+'</span><span class="wsep-d" style="color:'+PHASE_C[ph]+'">'+ph+'</span>';
+      body.appendChild(sep);
+    }
+    var tbl=document.createElement('table');
+    tbl.className='day-table';
+    if(lastW===wi&&body.querySelector('.day-table:last-child')&&body.querySelector('div:last-child')===body.lastElementChild){
+      tbl=body.querySelector('.day-table:last-child')||tbl;
+    }
+    // just append rows into current table or create new one
+    var existingTable=body.querySelector('.day-table:last-child');
+    if(!existingTable||body.lastElementChild.className==='wsep'){
+      var t=document.createElement('table');
+      t.className='day-table';
+      t.innerHTML='<thead><tr><th>Day</th><th>Topic</th><th>Task</th><th class="td-res">Resources</th><th>Type</th></tr></thead><tbody></tbody>';
+      body.appendChild(t);
+      existingTable=t;
+    }
+    var tbody=existingTable.querySelector('tbody');
+    var done=P.days&&P.days[row.d];
+    var tr=document.createElement('tr');
+    if(done)tr.classList.add('done');
+    tr.setAttribute('data-d',row.d);
+    var resH=row.res.map(function(r){return '<a class="rl '+(r.f?'f':'')+'" href="'+r.u+'" target="_blank">'+(r.f?'🆓':'💰')+' '+r.n+'</a>';}).join('');
+    tr.innerHTML='<td class="td-day">D'+row.d+(done?' ✓':'')+'</td><td><div class="td-topic">'+row.t+'</div></td><td class="td-action">'+row.task+'</td><td class="td-res">'+resH+'</td><td><span class="tag '+TYPE_CSS[row.ty]+'">'+row.ty+'</span></td>';
+    tr.onclick=function(){
+      var d=parseInt(this.getAttribute('data-d'));
+      if(!P.days)P.days={};
+      P.days[d]=!P.days[d];
+      this.classList.toggle('done',P.days[d]);
+      this.querySelector('.td-day').textContent='D'+d+(P.days[d]?' ✓':'');
+      save();updateHeader();updateTracker();
+    };
+    tbody.appendChild(tr);
+  });
+}
+
+// RESOURCES
+function renderRes(){
+  document.getElementById('res-body').innerHTML=RESOURCES.map(function(r){
+    return '<div class="rc"><div class="rc-top"><span style="font-size:24px">'+r.icon+'</span><span class="rc-badge '+(r.f?'f':'p')+'">'+(r.f?'🆓 FREE':'💰 PAID ~₹400')+'</span></div><div class="rc-name">'+r.n+'</div><div class="rc-for">'+r.for+'</div><div class="rc-desc">'+r.desc+'</div><a class="rc-link" href="'+r.u+'" target="_blank">↗ Open Resource</a></div>';
+  }).join('');
+}
+
+// MARKET
+function renderMarket(){
+  document.getElementById('sg-body').innerHTML=STRATS.map(function(s){return '<div class="sc"><div class="sc-n">'+s.n+'</div><div class="sc-title">'+s.t+'</div><div class="sc-body">'+s.b+'</div></div>';}).join('');
+  document.getElementById('tl-body').innerHTML=TIMELINE.map(function(t){return '<div class="tl-item"><div class="tl-dot" style="background:'+t.dot+'"></div><div class="tl-card"><div class="tl-phase" style="color:'+t.dot+'">'+t.ph+'</div><div class="tl-title">'+t.t+'</div><div class="tl-body">'+t.b+'</div></div></div>';}).join('');
+  document.getElementById('rg-body').innerHTML=RULES.map(function(r){return '<div class="ri"><div class="ri-n">'+r.n+'</div><div class="ri-text">'+r.t+'</div></div>';}).join('');
+}
+
+// TRACKER
+function renderTracker(){
+  var done=Object.values(P.days||{}).filter(Boolean).length;
+  var pct=Math.round(done/120*100);
+  document.getElementById('tr-done').textContent=done;
+  document.getElementById('tr-left').textContent=120-done;
+  document.getElementById('tr-pct').textContent=pct+'%';
+  document.getElementById('tr-bar').style.width=pct+'%';
+  var s=calcStreak();
+  document.getElementById('tr-str').textContent='🔥 '+s;
+
+  // heatmap
+  var hm=document.getElementById('heatmap');
+  hm.innerHTML='';
+  var today=new Date();
+  for(var i=119;i>=0;i--){
+    var d=new Date(today);
+    d.setDate(d.getDate()-i);
+    var key=d.toISOString().split('T')[0];
+    var val=(P.hm&&P.hm[key])||0;
+    var lvl=val===0?'':val<=1?'l1':val<=3?'l2':val<=5?'l3':'l4';
+    var cell=document.createElement('div');
+    cell.className='hc '+lvl;
+    cell.title=key+': '+val+' tasks';
+    (function(k){cell.onclick=function(){if(!P.hm)P.hm={};P.hm[k]=(P.hm[k]||0)+1;save();renderTracker();};})(key);
+    hm.appendChild(cell);
+  }
+
+  // checklist
+  var todayKey=today.toISOString().split('T')[0];
+  document.getElementById('chk-body').innerHTML=CHECKS.map(function(c){
+    var k=c.id+'_'+todayKey;
+    var done2=P.chk&&P.chk[k];
+    return '<div class="ci '+(done2?'done':'')+'" onclick="toggleChk(\''+c.id+'\',\''+todayKey+'\',this)"><div class="ci-check"></div><div class="ci-text">'+c.t+'</div><div class="ci-tag">'+c.tag+'</div></div>';
+  }).join('');
+
+  // certs
+  document.getElementById('cc-body').innerHTML=CERTS.map(function(c){
+    var earned=P.certs&&P.certs[c.id];
+    return '<div class="cc '+(earned?'earned':'')+'" onclick="toggleCert(\''+c.id+'\',this)"><div class="cc-icon">'+c.icon+'</div><div class="cc-name">'+c.n+'</div><div class="cc-when">'+c.when+'</div><div class="cc-status">'+(earned?'✅ EARNED!':'○ Not yet earned')+'</div></div>';
+  }).join('');
+}
+
+function toggleChk(id,dk,el){
+  var k=id+'_'+dk;
+  if(!P.chk)P.chk={};
+  P.chk[k]=!P.chk[k];
+  if(P.chk[k]){if(!P.hm)P.hm={};P.hm[dk]=(P.hm[dk]||0)+1;}
+  el.classList.toggle('done',P.chk[k]);
+  save();renderTracker();
+}
+function toggleCert(id,el){
+  if(!P.certs)P.certs={};
+  P.certs[id]=!P.certs[id];
+  el.classList.toggle('earned',P.certs[id]);
+  el.querySelector('.cc-status').textContent=P.certs[id]?'✅ EARNED!':'○ Not yet earned';
+  save();
+}
+function logToday(){
+  var k=new Date().toISOString().split('T')[0];
+  if(!P.hm)P.hm={};
+  P.hm[k]=(P.hm[k]||0)+1;
+  save();renderTracker();updateHeader();
+}
+function resetAll(){if(!confirm('Reset ALL data?'))return;P={};save();renderPlan();renderTracker();updateHeader();}
+function resetPlan(){if(!confirm('Reset plan progress?'))return;P.days={};save();renderPlan();updateHeader();updateTracker();}
+function calcStreak(){
+  var s=0,today=new Date();
+  for(var i=0;i<120;i++){
+    var d=new Date(today);d.setDate(d.getDate()-i);
+    var k=d.toISOString().split('T')[0];
+    if(P.hm&&P.hm[k])s++;
+    else if(i>0)break;
+  }
+  return s;
+}
+function updateHeader(){
+  var done=Object.values(P.days||{}).filter(Boolean).length;
+  document.getElementById('cd-done').textContent=done;
+  document.getElementById('cd-left').textContent=120-done;
+  document.getElementById('cd-pct').textContent=Math.round(done/120*100)+'%';
+  document.getElementById('cd-str').textContent='🔥'+calcStreak();
+}
+function sp(id,btn){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('p-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+renderPlan();renderRes();renderMarket();renderTracker();updateHeader();
+</script>
+</body>
+</html>

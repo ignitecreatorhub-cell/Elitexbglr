@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAJ — Master Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #181818;
+    --border: #222222;
+    --accent: #e8ff3a;
+    --accent2: #ff4d1c;
+    --accent3: #00e5ff;
+    --accent4: #b84dff;
+    --text: #e8e8e8;
+    --muted: #666;
+    --green: #39ff78;
+    --orange: #ff9f1c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    padding: 40px 0 30px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 88px);
+    letter-spacing: 4px;
+    line-height: 1;
+    color: var(--accent);
+    text-shadow: 0 0 40px rgba(232,255,58,0.3);
+  }
+
+  .tagline {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .status-bar {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .status-item {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-item .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* SECTION HEADERS */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ALERT BOX */
+  .alert {
+    background: rgba(255,77,28,0.08);
+    border: 1px solid rgba(255,77,28,0.3);
+    border-left: 3px solid var(--accent2);
+    padding: 20px 24px;
+    margin-bottom: 40px;
+    border-radius: 2px;
+  }
+
+  .alert-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .alert p { color: #ccc; line-height: 1.7; font-size: 14px; }
+  .alert strong { color: var(--accent); }
+
+  /* TRUTH CARDS */
+  .truths {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .truth-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .truth-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .truth-card.red::before { background: var(--accent2); }
+  .truth-card.yellow::before { background: var(--accent); }
+  .truth-card.cyan::before { background: var(--accent3); }
+
+  .truth-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1;
+    opacity: 0.08;
+    position: absolute;
+    top: 10px;
+    right: 16px;
+  }
+
+  .truth-card.red .truth-number { color: var(--accent2); }
+  .truth-card.yellow .truth-number { color: var(--accent); }
+  .truth-card.cyan .truth-number { color: var(--accent3); }
+
+  .truth-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  .truth-card p { font-size: 13px; color: #aaa; line-height: 1.6; }
+
+  /* EXAM CATEGORIZATION */
+  .exam-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .exam-group {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .exam-group-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .exam-group-header .priority-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .priority-1 { background: rgba(255,77,28,0.15); color: var(--accent2); border: 1px solid rgba(255,77,28,0.3); }
+  .priority-2 { background: rgba(232,255,58,0.1); color: var(--accent); border: 1px solid rgba(232,255,58,0.3); }
+  .priority-3 { background: rgba(0,229,255,0.08); color: var(--accent3); border: 1px solid rgba(0,229,255,0.2); }
+  .priority-x { background: rgba(102,102,102,0.15); color: var(--muted); border: 1px solid var(--border); }
+
+  .exam-group-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .exam-group-body { padding: 0 20px 16px; }
+
+  .exam-list { list-style: none; }
+
+  .exam-list li {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #888;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .exam-list li:last-child { border-bottom: none; }
+
+  .exam-tag {
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+
+  .tag-tech { background: rgba(0,229,255,0.08); color: var(--accent3); }
+  .tag-general { background: rgba(232,255,58,0.08); color: var(--accent); }
+  .tag-skip { background: rgba(102,102,102,0.1); color: #555; text-decoration: line-through; }
+
+  .exam-syllabus {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed rgba(255,255,255,0.07);
+    padding: 12px;
+    border-radius: 2px;
+  }
+
+  .exam-syllabus-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .syllabus-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .s-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 2px;
+    color: #bbb;
+  }
+
+  /* THE ONE SYLLABUS */
+  .one-syllabus {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+
+  .one-syllabus-header {
+    background: linear-gradient(135deg, rgba(232,255,58,0.08), rgba(0,229,255,0.05));
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .one-syllabus-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .one-syllabus-header p {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .syllabus-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0;
+  }
+
+  .syllabus-col {
+    padding: 20px 24px;
+    border-right: 1px solid var(--border);
+  }
+
+  .syllabus-col:last-child { border-right: none; }
+
+  .syllabus-col h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .syllabus-col ul {
+    list-style: none;
+  }
+
+  .syllabus-col ul li {
+    font-size: 12px;
+    color: #bbb;
+    padding: 4px 0;
+    padding-left: 12px;
+    position: relative;
+  }
+
+  .syllabus-col ul li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* SCHEDULE */
+  .schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 40px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+
+  .schedule-table th {
+    background: var(--bg3);
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .schedule-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #bbb;
+    vertical-align: top;
+  }
+
+  .schedule-table tr:last-child td { border-bottom: none; }
+
+  .time-col { color: var(--accent); font-weight: 600; white-space: nowrap; }
+
+  .block {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .block-a { background: rgba(255,77,28,0.12); color: var(--accent2); border: 1px solid rgba(255,77,28,0.2); }
+  .block-b { background: rgba(232,255,58,0.08); color: var(--accent); border: 1px solid rgba(232,255,58,0.15); }
+  .block-c { background: rgba(0,229,255,0.07); color: var(--accent3); border: 1px solid rgba(0,229,255,0.15); }
+  .block-d { background: rgba(57,255,120,0.07); color: var(--green); border: 1px solid rgba(57,255,120,0.15); }
+  .block-e { background: rgba(184,77,255,0.07); color: var(--accent4); border: 1px solid rgba(184,77,255,0.15); }
+  .block-sleep { background: rgba(102,102,102,0.1); color: #555; border: 1px solid rgba(255,255,255,0.05); }
+
+  .activity { font-size: 13px; color: #ccc; margin-top: 4px; }
+
+  /* DECISION MATRIX */
+  .matrix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .matrix-quadrant {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 2px;
+  }
+
+  .matrix-quadrant h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .matrix-quadrant.q1 { border-top: 2px solid var(--green); }
+  .matrix-quadrant.q2 { border-top: 2px solid var(--accent); }
+  .matrix-quadrant.q3 { border-top: 2px solid var(--accent2); }
+  .matrix-quadrant.q4 { border-top: 2px solid #333; }
+
+  .matrix-quadrant ul { list-style: none; }
+  .matrix-quadrant ul li {
+    font-size: 12px;
+    color: #aaa;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .matrix-quadrant ul li:last-child { border-bottom: none; }
+
+  /* YEAR ROADMAP */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  @media (max-width: 700px) {
+    .roadmap { grid-template-columns: 1fr 1fr; }
+    .matrix { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 450px) {
+    .roadmap { grid-template-columns: 1fr; }
+  }
+
+  .phase-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .phase-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .phase-header .phase-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--muted);
+    opacity: 0.4;
+  }
+
+  .phase-header .phase-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .phase-header .phase-period {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .phase-body { padding: 12px 16px; }
+
+  .phase-body ul { list-style: none; }
+  .phase-body ul li {
+    font-size: 11px;
+    color: #888;
+    padding: 3px 0;
+    padding-left: 10px;
+    position: relative;
+  }
+  .phase-body ul li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* BATMAN SECTION */
+  .batman {
+    background: linear-gradient(135deg, rgba(232,255,58,0.04), rgba(0,229,255,0.03));
+    border: 1px solid rgba(232,255,58,0.1);
+    padding: 28px;
+    margin-bottom: 40px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .batman::before {
+    content: 'ELITE';
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    letter-spacing: 10px;
+    color: rgba(232,255,58,0.04);
+    pointer-events: none;
+  }
+
+  .batman h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .batman-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .batman-item {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-radius: 2px;
+  }
+
+  .batman-item .b-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .batman-item p {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.5;
+  }
+
+  /* GOLDEN RULES */
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .rule-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 18px;
+    border-radius: 2px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .rule-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  .rule-text h4 {
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .rule-text p {
+    font-size: 11px;
+    color: #777;
+    line-height: 1.5;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+
+  footer p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: #333;
+    letter-spacing: 1px;
+  }
+
+  .version {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: #333;
+    letter-spacing: 2px;
+  }
+
+  /* TAB SYSTEM */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { color: #ccc; }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* PROGRESS TRACKER */
+  .progress-section { margin-bottom: 40px; }
+
+  .progress-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .progress-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #888;
+    width: 180px;
+    flex-shrink: 0;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .pb-green { background: var(--green); }
+  .pb-yellow { background: var(--accent); }
+  .pb-cyan { background: var(--accent3); }
+  .pb-red { background: var(--accent2); }
+  .pb-purple { background: var(--accent4); }
+
+  .progress-pct {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 36px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="logo">RAJ</div>
+        <div class="tagline">Master Command Center · v1.0 · Bangalore</div>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="status-item"><span class="dot"></span> Age 22 · ECE · Sysadmin</div>
+      <div class="status-item"><span class="dot" style="background:var(--accent3);box-shadow:0 0 6px var(--accent3)"></span> Wake: 04:00 · Work: 09:30–18:30</div>
+      <div class="status-item"><span class="dot" style="background:var(--accent2);box-shadow:0 0 6px var(--accent2)"></span> Goal: Financial freedom by 30 · Elite operator</div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('reality')">Reality Check</button>
+    <button class="tab-btn" onclick="showTab('exams')">Exam Strategy</button>
+    <button class="tab-btn" onclick="showTab('syllabus')">Master Syllabus</button>
+    <button class="tab-btn" onclick="showTab('schedule')">Daily Schedule</button>
+    <button class="tab-btn" onclick="showTab('roadmap')">Year Roadmap</button>
+    <button class="tab-btn" onclick="showTab('rules')">Rules of War</button>
+  </div>
+
+  <!-- TAB: REALITY CHECK -->
+  <div id="tab-reality" class="tab-content active">
+
+    <div class="alert">
+      <div class="alert-title">⚡ Honest Diagnosis First</div>
+      <p>You're not confused. You're experiencing <strong>ambition paralysis</strong>. Your brain is trying to plan 8 careers simultaneously and screaming because that's literally impossible. This is not a motivation problem. This is a <strong>physics problem</strong>. One mind. One body. 24 hours. The solution is not "work harder." It is <strong>ruthless selection + deep execution on fewer targets.</strong></p>
+    </div>
+
+    <div class="section-label">Three brutal truths</div>
+    <div class="truths">
+      <div class="truth-card red">
+        <div class="truth-number">01</div>
+        <h3>Parallel prep is a myth</h3>
+        <p>UPSC + GATE + 20 PSUs + banking + Cloud + Startup + Trading at full effort = zero output in all of them. Divided focus produces divided results. You'll feel busy but go nowhere.</p>
+      </div>
+      <div class="truth-card yellow">
+        <div class="truth-number">02</div>
+        <h3>Your profile is actually strong</h3>
+        <p>ECE + IT support + sysadmin + embedded background at 22 is a genuinely powerful base. Most people your age have none of this. You're ahead, not behind. You just need direction.</p>
+      </div>
+      <div class="truth-card cyan">
+        <div class="truth-number">03</div>
+        <h3>Paths converge more than you think</h3>
+        <p>GATE ECE + ESE + PSU TAs share 80% syllabus. Cloud DevOps + Sysadmin share your existing work. IBPS SO IT + SSC CGL share aptitude base. Study smart, not wide.</p>
+      </div>
+    </div>
+
+    <div class="section-label">Priority decision matrix</div>
+    <div class="matrix">
+      <div class="matrix-quadrant q1">
+        <h3>🎯 Primary Focus — Execute Now</h3>
+        <ul>
+          <li>Cloud/DevOps (AZ-104, AKS) → job transition ₹7–10L</li>
+          <li>IBPS SO IT Officer (your background = unfair advantage)</li>
+          <li>GATE ECE (covers ESE + most PSUs simultaneously)</li>
+          <li>SenseLife startup (Sunday deep work only)</li>
+        </ul>
+      </div>
+      <div class="matrix-quadrant q2">
+        <h3>📌 Secondary — Ride the Wave</h3>
+        <ul>
+          <li>SSC CGL (aptitude overlaps with banking)</li>
+          <li>RRB JE/SSC JE (GATE prep covers technical portion)</li>
+          <li>KPTCL/BMRCL/KEONICS (Karnataka advantage + ECE syllabus)</li>
+          <li>Sysadmin upskilling at job (daily, organic)</li>
+        </ul>
+      </div>
+      <div class="matrix-quadrant q3">
+        <h3>⚠️ Hold — Revisit in 12 months</h3>
+        <ul>
+          <li>UPSC IAS/IPS (3–5 year full-time prep; conflicts with your freedom goal)</li>
+          <li>Trading (paper trade only until income stable)</li>
+          <li>NABARD/SIDBI/SEBI (niche; prepare after core banking base)</li>
+          <li>Indian Forest Service (separate syllabus; different track)</li>
+        </ul>
+      </div>
+      <div class="matrix-quadrant q4">
+        <h3>❌ Drop — Not aligned with your path</h3>
+        <ul>
+          <li>RBI Grade B (highly competitive generalist; poor ROI for ECE)</li>
+          <li>VA/FDA/SDA (too junior; below your potential)</li>
+          <li>RAW/CBI/NIA (no direct application route from your profile)</li>
+          <li>CBI SI (different career trajectory; very uncertain)</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB: EXAMS -->
+  <div id="tab-exams" class="tab-content">
+
+    <div class="section-label">All your exams — categorized by common syllabus</div>
+
+    <div class="exam-grid">
+
+      <!-- GROUP A -->
+      <div class="exam-group">
+        <div class="exam-group-header" style="background:rgba(255,77,28,0.06); border-bottom:1px solid var(--border);">
+          <span class="priority-tag priority-1">Group A · Priority 1</span>
+          <span class="exam-group-title">GATE + ESE + Core PSUs</span>
+        </div>
+        <div class="exam-group-body">
+          <ul class="exam-list">
+            <li>GATE ECE <span class="exam-tag tag-tech">Technical</span></li>
+            <li>IES / ESE <span class="exam-tag tag-tech">Technical</span></li>
+            <li>ISRO (Scientist/Engineer) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>DRDO (Scientist B) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>HAL (Design Engineer) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>BEL (Project Engineer) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>BHEL (Engineer Trainee) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>NTPC (Executive Trainee) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>PGCIL (ET) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>ONGC (GET) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>NIC (Scientist B) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>CDAC (Project Engineer) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>BEML (Engineer) <span class="exam-tag tag-tech">Technical</span></li>
+          </ul>
+          <div class="exam-syllabus">
+            <div class="exam-syllabus-title">Shared Syllabus Core</div>
+            <div class="syllabus-tags">
+              <span class="s-tag">Networks</span>
+              <span class="s-tag">Digital Electronics</span>
+              <span class="s-tag">Signals & Systems</span>
+              <span class="s-tag">Control Systems</span>
+              <span class="s-tag">Microprocessors</span>
+              <span class="s-tag">Analog Circuits</span>
+              <span class="s-tag">EMT</span>
+              <span class="s-tag">Communication</span>
+              <span class="s-tag">C Programming</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP B -->
+      <div class="exam-group">
+        <div class="exam-group-header" style="background:rgba(0,229,255,0.04); border-bottom:1px solid var(--border);">
+          <span class="priority-tag priority-1">Group B · Priority 1</span>
+          <span class="exam-group-title">IBPS SO IT + Banking IT</span>
+        </div>
+        <div class="exam-group-body">
+          <ul class="exam-list">
+            <li>IBPS SO IT Officer <span class="exam-tag tag-tech">Your Edge</span></li>
+            <li>SBI SO IT <span class="exam-tag tag-tech">Your Edge</span></li>
+            <li>RBI IT Officer <span class="exam-tag tag-tech">Your Edge</span></li>
+            <li>NABARD IT Officer <span class="exam-tag tag-tech">Secondary</span></li>
+            <li>SIDBI IT Officer <span class="exam-tag tag-tech">Secondary</span></li>
+            <li>SEBI IT Officer <span class="exam-tag tag-tech">Secondary</span></li>
+          </ul>
+          <div class="exam-syllabus">
+            <div class="exam-syllabus-title">Professional Knowledge (IT)</div>
+            <div class="syllabus-tags">
+              <span class="s-tag">Networking / CCNA level</span>
+              <span class="s-tag">OS / Linux</span>
+              <span class="s-tag">DBMS / SQL</span>
+              <span class="s-tag">Cybersecurity basics</span>
+              <span class="s-tag">Cloud computing</span>
+              <span class="s-tag">Software Engg</span>
+              <span class="s-tag">Data Structures</span>
+              <span class="s-tag">Web tech</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP C -->
+      <div class="exam-group">
+        <div class="exam-group-header" style="background:rgba(232,255,58,0.04); border-bottom:1px solid var(--border);">
+          <span class="priority-tag priority-2">Group C · Priority 2</span>
+          <span class="exam-group-title">SSC CGL + General Aptitude</span>
+        </div>
+        <div class="exam-group-body">
+          <ul class="exam-list">
+            <li>SSC CGL <span class="exam-tag tag-general">General</span></li>
+            <li>SSC CHSL <span class="exam-tag tag-general">General</span></li>
+            <li>IBPS PO <span class="exam-tag tag-general">General</span></li>
+            <li>SBI PO <span class="exam-tag tag-general">General</span></li>
+            <li>KPSC (Group A/B) <span class="exam-tag tag-general">State</span></li>
+            <li>IB ACIO <span class="exam-tag tag-general">General</span></li>
+            <li>RRB NTPC <span class="exam-tag tag-general">General</span></li>
+          </ul>
+          <div class="exam-syllabus">
+            <div class="exam-syllabus-title">Shared Syllabus Core</div>
+            <div class="syllabus-tags">
+              <span class="s-tag">Quant / Maths</span>
+              <span class="s-tag">Reasoning</span>
+              <span class="s-tag">English</span>
+              <span class="s-tag">GK / Current Affairs</span>
+              <span class="s-tag">Economy basics</span>
+              <span class="s-tag">Polity</span>
+              <span class="s-tag">History (basics)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP D -->
+      <div class="exam-group">
+        <div class="exam-group-header" style="background:rgba(0,229,255,0.03); border-bottom:1px solid var(--border);">
+          <span class="priority-tag priority-2">Group D · Priority 2</span>
+          <span class="exam-group-title">JE Level (Karnataka + Railways)</span>
+        </div>
+        <div class="exam-group-body">
+          <ul class="exam-list">
+            <li>RRB JE (ECE) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>SSC JE (E&T) <span class="exam-tag tag-tech">Technical</span></li>
+            <li>KPTCL AE/JE <span class="exam-tag tag-tech">State</span></li>
+            <li>BMRCL (JE) <span class="exam-tag tag-tech">State</span></li>
+            <li>KEONICS/KSEDC <span class="exam-tag tag-tech">State</span></li>
+            <li>Railway Section Controller <span class="exam-tag tag-general">Semi-tech</span></li>
+          </ul>
+          <div class="exam-syllabus">
+            <div class="exam-syllabus-title">Shared Syllabus Core</div>
+            <div class="syllabus-tags">
+              <span class="s-tag">Basic ECE/EEE</span>
+              <span class="s-tag">Civil/Engg basics</span>
+              <span class="s-tag">Aptitude</span>
+              <span class="s-tag">Reasoning</span>
+              <span class="s-tag">GK</span>
+              <span class="s-tag">Kannada (KPTCL)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP E (Hold) -->
+      <div class="exam-group">
+        <div class="exam-group-header" style="background:rgba(102,102,102,0.04); border-bottom:1px solid var(--border);">
+          <span class="priority-tag priority-x">Group E · On Hold</span>
+          <span class="exam-group-title">UPSC / IFS / IFoS</span>
+        </div>
+        <div class="exam-group-body">
+          <ul class="exam-list">
+            <li>UPSC CSE (IAS/IPS/IFS) <span class="exam-tag tag-skip">On Hold</span></li>
+            <li>Indian Forest Service <span class="exam-tag tag-skip">On Hold</span></li>
+            <li>UPSC Engineering Services <span class="exam-tag tag-tech">Covered by GATE prep</span></li>
+          </ul>
+          <div class="exam-syllabus">
+            <div class="exam-syllabus-title">Why On Hold</div>
+            <div class="syllabus-tags">
+              <span class="s-tag">3–5 yr full-time prep needed</span>
+              <span class="s-tag">Conflicts with startup goal</span>
+              <span class="s-tag">Revisit at 24–25 if needed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TAB: MASTER SYLLABUS -->
+  <div id="tab-syllabus" class="tab-content">
+
+    <div class="alert" style="border-left-color:var(--accent3); background:rgba(0,229,255,0.04);">
+      <div class="alert-title" style="color:var(--accent3);">💡 The One Syllabus Strategy</div>
+      <p>Instead of preparing separately for 40+ exams, prepare <strong>3 unified syllabus blocks</strong>. Each block covers multiple exams at once. This is how toppers beat the system — they don't study more, they study smarter by identifying convergence.</p>
+    </div>
+
+    <div class="one-syllabus">
+      <div class="one-syllabus-header">
+        <h2>BLOCK 1 — ECE TECHNICAL CORE</h2>
+        <p>Covers: GATE · ESE · ISRO · DRDO · HAL · BEL · BHEL · NTPC · PGCIL · ONGC · NIC · CDAC · KPTCL · RRB JE · SSC JE</p>
+      </div>
+      <div class="syllabus-grid">
+        <div class="syllabus-col">
+          <h4>Engineering Mathematics</h4>
+          <ul>
+            <li>Linear Algebra</li>
+            <li>Calculus & Differential Equations</li>
+            <li>Complex Variables</li>
+            <li>Probability & Statistics</li>
+            <li>Numerical Methods</li>
+            <li>Transform Theory (Laplace, Fourier, Z)</li>
+          </ul>
+        </div>
+        <div class="syllabus-col">
+          <h4>Core ECE Subjects</h4>
+          <ul>
+            <li>Network Theory & Circuits</li>
+            <li>Analog Electronics (BJT, FET, Op-Amp)</li>
+            <li>Digital Electronics & Logic Design</li>
+            <li>Signals & Systems</li>
+            <li>Control Systems</li>
+            <li>Electronic Measurements</li>
+          </ul>
+        </div>
+        <div class="syllabus-col">
+          <h4>Communications & Systems</h4>
+          <ul>
+            <li>Analog Communication</li>
+            <li>Digital Communication</li>
+            <li>Electromagnetic Theory</li>
+            <li>Microwave & Antenna</li>
+            <li>Satellite & Optical Fiber</li>
+          </ul>
+        </div>
+        <div class="syllabus-col">
+          <h4>Computers & Embedded</h4>
+          <ul>
+            <li>Microprocessors (8085/8086/ARM)</li>
+            <li>Computer Organization & Architecture</li>
+            <li>C Programming</li>
+            <li>Data Structures basics</li>
+            <li>Operating Systems basics</li>
+            <li>VLSI Design basics</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="one-syllabus" style="margin-top:20px;">
+      <div class="one-syllabus-header" style="background:linear-gradient(135deg,rgba(0,229,255,0.06),rgba(232,255,58,0.04))">
+        <h2 style="color:var(--accent3)">BLOCK 2 — IT PROFESSIONAL KNOWLEDGE</h2>
+        <p>Covers: IBPS SO IT · SBI SO IT · RBI IT · NIC · CDAC · SEBI IT · SIDBI IT · NABARD IT</p>
+      </div>
+      <div class="syllabus-grid">
+        <div class="syllabus-col">
+          <h4>Networking</h4>
+          <ul>
+            <li>OSI & TCP/IP Model</li>
+            <li>IP Addressing, Subnetting</li>
+            <li>Routing protocols (OSPF, BGP, RIP)</li>
+            <li>Switching (VLANs, STP)</li>
+            <li>DNS, DHCP, HTTP, FTP</li>
+            <li>Firewalls & Network Security</li>
+          </ul>
+        </div>
+        <div class="syllabus-col">
+          <h4>Systems & OS</h4>
+          <ul>
+            <li>Linux administration</li>
+            <li>Windows Server (AD, GPO)</li>
+            <li>Process/Memory Management</li>
+            <li>File Systems</li>
+            <li>Virtualization (VMware, Hyper-V)</li>
+            <li>Shell scripting basics</li>
+          </ul>
+        </div>
+        <div class="syllabus-col">
+          <h4>Cloud & Security</h4>
+          <ul>
+            <li>Cloud models (IaaS/PaaS/SaaS)</li>
+            <li>Azure / AWS basics</li>
+            <li>Cybersecurity fundamentals</li>
+            <li>Encryption & PKI</li>
+            <li>SOC & SIEM basics</li>
+            <li>Compliance (ISO 27001, GDPR)</li>
+          </ul>
+        </div>
+        <div class="syllabus-col">
+          <h4>Software & Data</h4>
+          <ul>
+            <li>DBMS & SQL</li>
+            <li>SDLC & Agile</li>
+            <li>Data Structures & Algorithms</li>
+            <li>OOP concepts (Java/Python)</li>
+            <li>Web technologies (HTML/JS basics)</li>
+            <li>Project management basics</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="one-syllabus" style="margin-top:20px;">
+      <div class="one-syllabus-header" style="background:linear-gradient(135deg,rgba(232,255,58,0.06),rgba(184,77,255,0.04))">
+        <h2>BLOCK 3 — GENERAL APTITUDE CORE</h2>
+        <p>Covers: SSC CGL · SSC CHSL · IBPS PO · SBI PO · KPSC · IB ACIO · RRB NTPC · Railway Section Controller</p>
+      </div>
+      <div class="syllabus-grid">
+        <div class="syllabus-col">
+          <h4>Quantitative Aptitude</h4>
+          <ul>
+            <li>Number Systems & HCF/LCM</li>
+            <li>Percentage, Profit & Loss</li>
+            <li>Time-Speed-Distance</li>
+            <li>Algebra & Geometry</li>
+            <li>Data Interpretation</li>
+            <li>Simplification & Approximation</li>
+          </ul>
+        </div>
+        <div class="syllabus-col">
+          <h4>Reasoning</h4>
+          <ul>
+            <li>Logical Reasoning</li>
+            <li>Verbal Reasoning</li>
+            <li>Non-verbal / Spatial</li>
+            <li>Coding-Decoding</li>
+            <li>Blood Relations</li>
+            <li>Puzzles & Seating Arrangement</li>
+          </ul>
+        </div>
+        <div class="syllabus-col">
+          <h4>English</h4>
+          <ul>
+            <li>Reading Comprehension</li>
+            <li>Grammar & Sentence Correction</li>
+            <li>Fill in the Blanks</li>
+            <li>Para Jumbles</li>
+            <li>Vocabulary (Synonyms/Antonyms)</li>
+            <li>Cloze Test</li>
+          </ul>
+        </div>
+        <div class="syllabus-col">
+          <h4>General Awareness</h4>
+          <ul>
+            <li>Indian Polity & Constitution</li>
+            <li>Economy & Budget</li>
+            <li>History (Medieval + Modern)</li>
+            <li>Geography</li>
+            <li>Current Affairs (monthly)</li>
+            <li>Science & Technology</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB: SCHEDULE -->
+  <div id="tab-schedule" class="tab-content">
+
+    <div class="alert" style="border-left-color:var(--green); background:rgba(57,255,120,0.04);">
+      <div class="alert-title" style="color:var(--green);">⚡ Your Reality: 9 PM–3 AM Sleep · 03:00 Wake · 09:30–18:30 Work · 6 Days</div>
+      <p>You have <strong>~3 hours of peak morning time</strong> (03:00–06:30) and <strong>~1.5–2 hours of evening time</strong> (19:00–21:00). That's your entire independent work budget. It must be used surgically — not scattered.</p>
+    </div>
+
+    <div class="section-label">Weekday schedule (Mon–Sat)</div>
+
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Block</th>
+          <th>Activity</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="time-col">21:00–03:00</td>
+          <td><span class="block block-sleep">SLEEP</span></td>
+          <td class="activity">6 hours sleep — non-negotiable</td>
+          <td style="color:#555; font-size:11px;">Phone away at 20:45. No screen 30 min before sleep.</td>
+        </tr>
+        <tr>
+          <td class="time-col">03:00–03:15</td>
+          <td><span class="block block-d">WAKE</span></td>
+          <td class="activity">Wake ritual — water, 10 pushups, no phone news</td>
+          <td style="color:#555; font-size:11px;">Brain activation. Avoid scrolling.</td>
+        </tr>
+        <tr>
+          <td class="time-col">03:15–04:15</td>
+          <td><span class="block block-a">BLOCK 1</span></td>
+          <td class="activity"><strong>Technical Study</strong> — ECE Core (GATE/ESE) OR IT Professional Knowledge (IBPS SO)</td>
+          <td style="color:#555; font-size:11px;">Alternate weekly: Week A = ECE, Week B = IT. Deep focus. No distractions.</td>
+        </tr>
+        <tr>
+          <td class="time-col">04:15–05:15</td>
+          <td><span class="block block-b">BLOCK 2</span></td>
+          <td class="activity"><strong>Cloud/DevOps</strong> — AZ-104 / AKS / Terraform / GitHub projects</td>
+          <td style="color:#555; font-size:11px;">Hands-on only. Lab work. Build, deploy, document.</td>
+        </tr>
+        <tr>
+          <td class="time-col">05:15–06:00</td>
+          <td><span class="block block-d">FITNESS</span></td>
+          <td class="activity">Workout (PPL split) — Push / Pull / Legs rotation</td>
+          <td style="color:#555; font-size:11px;">Non-negotiable for mental performance and batman goal.</td>
+        </tr>
+        <tr>
+          <td class="time-col">06:00–06:30</td>
+          <td><span class="block block-d">MORNING</span></td>
+          <td class="activity">Shower, breakfast prep, review daily targets</td>
+          <td style="color:#555; font-size:11px;">10 min current affairs reading (The Hindu app or Inshorts).</td>
+        </tr>
+        <tr>
+          <td class="time-col">09:00–09:25</td>
+          <td><span class="block block-c">COMMUTE</span></td>
+          <td class="activity">Podcast / audio learning — GK, Polity, or GATE concepts</td>
+          <td style="color:#555; font-size:11px;">5 min to office. Use this micro-time productively.</td>
+        </tr>
+        <tr>
+          <td class="time-col">09:30–18:30</td>
+          <td><span class="block block-e">WORK</span></td>
+          <td class="activity">Sysadmin job — <em>use any free time at work for aptitude practice or current affairs</em></td>
+          <td style="color:#555; font-size:11px;">Discretely: Anki flashcards, GK MCQs on phone if idle time exists.</td>
+        </tr>
+        <tr>
+          <td class="time-col">19:00–20:00</td>
+          <td><span class="block block-b">BLOCK 3</span></td>
+          <td class="activity"><strong>Aptitude / Exam Prep</strong> — Quant, Reasoning, English practice</td>
+          <td style="color:#555; font-size:11px;">Use Gradeup/Testbook/Oliveboard mock tests and practice sets.</td>
+        </tr>
+        <tr>
+          <td class="time-col">20:00–20:45</td>
+          <td><span class="block block-c">TRADING</span></td>
+          <td class="activity"><strong>Paper trading + market analysis</strong> — Zerodha Varsity reading + chart review</td>
+          <td style="color:#555; font-size:11px;">Paper trade ONLY. No real money until income is 2x current salary.</td>
+        </tr>
+        <tr>
+          <td class="time-col">20:45–21:00</td>
+          <td><span class="block block-sleep">WIND DOWN</span></td>
+          <td class="activity">Review tomorrow's plan, journal 3 wins of the day, lights out prep</td>
+          <td style="color:#555; font-size:11px;">5-min planning = 10x better next morning.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-label">Sunday — Startup + Deep Work Day</div>
+
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Block</th>
+          <th>Activity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="time-col">03:00–06:00</td>
+          <td><span class="block block-a">STARTUP</span></td>
+          <td class="activity"><strong>SenseLife — 3 hrs deep work</strong>: Hardware build, Flutter app, AWS IoT, or PCB design</td>
+        </tr>
+        <tr>
+          <td class="time-col">06:00–07:30</td>
+          <td><span class="block block-d">FITNESS</span></td>
+          <td class="activity">Longer workout + mobility/posture work</td>
+        </tr>
+        <tr>
+          <td class="time-col">09:00–12:00</td>
+          <td><span class="block block-b">CLOUD</span></td>
+          <td class="activity">Azure labs, GitHub portfolio, certification prep</td>
+        </tr>
+        <tr>
+          <td class="time-col">13:00–15:00</td>
+          <td><span class="block block-c">REVIEW</span></td>
+          <td class="activity">Weekly review: what worked, what didn't, next week plan</td>
+        </tr>
+        <tr>
+          <td class="time-col">15:00–18:00</td>
+          <td><span class="block block-e">REST / PERSONAL</span></td>
+          <td class="activity">Recovery time — walk, cook, personal errands. Rest is part of the system.</td>
+        </tr>
+        <tr>
+          <td class="time-col">19:00–21:00</td>
+          <td><span class="block block-c">CATCH-UP</span></td>
+          <td class="activity">Overflow from week: missed topics, mock tests, trading review</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- TAB: ROADMAP -->
+  <div id="tab-roadmap" class="tab-content">
+
+    <div class="section-label">12-month execution roadmap (2025–2026)</div>
+
+    <div class="roadmap">
+      <div class="phase-card">
+        <div class="phase-header">
+          <div class="phase-num">01</div>
+          <div class="phase-title">Foundation Lock</div>
+          <div class="phase-period" style="color:var(--accent2)">Months 1–3</div>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Complete AZ-900 cert</li>
+            <li>Start AZ-104 labs daily</li>
+            <li>IBPS SO IT: start networking + OS syllabus</li>
+            <li>GATE: Engineering Maths + 2 core subjects</li>
+            <li>Aptitude: 1 hr/day Quant baseline</li>
+            <li>SenseLife: ESP32 prototype v1</li>
+            <li>Trading: Zerodha Varsity modules 1–3</li>
+            <li>Fitness: PPL routine locked in</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-header">
+          <div class="phase-num">02</div>
+          <div class="phase-title">Build + Apply</div>
+          <div class="phase-period" style="color:var(--accent)">Months 4–6</div>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>AZ-104 cert complete + apply cloud jobs</li>
+            <li>IBPS SO IT: full syllabus done, mock tests start</li>
+            <li>GATE: 4–5 subjects complete</li>
+            <li>SSC CGL: start mock tests (aptitude base ready)</li>
+            <li>SenseLife: AWS IoT backend + Flutter app v1</li>
+            <li>GitHub: 2 live projects deployed</li>
+            <li>Apply for IBPS SO IT notification</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-header">
+          <div class="phase-num">03</div>
+          <div class="phase-title">Momentum + Targets</div>
+          <div class="phase-period" style="color:var(--accent3)">Months 7–9</div>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>AKS / Terraform cert or skills</li>
+            <li>GATE: full syllabus revision + mock tests</li>
+            <li>SC-200 (Cybersecurity) start</li>
+            <li>RRB JE / SSC JE: attempt (GATE prep covers it)</li>
+            <li>KPTCL/BMRCL: apply when notified</li>
+            <li>SenseLife: PCB design, order from JLCPCB</li>
+            <li>Trading: paper trade Swing system running</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-header">
+          <div class="phase-num">04</div>
+          <div class="phase-title">Harvest</div>
+          <div class="phase-period" style="color:var(--green)">Months 10–12</div>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Cloud/DevOps role secured (target ₹7–10L)</li>
+            <li>GATE exam attempt (Feb)</li>
+            <li>IBPS SO IT exam (Dec–Jan)</li>
+            <li>SSC CGL Tier 1 result</li>
+            <li>SenseLife: 20-unit pre-order batch</li>
+            <li>DPIIT startup cert</li>
+            <li>Decide Year 2 direction based on results</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Key milestones tracker</div>
+    <div class="progress-section">
+      <div class="progress-item">
+        <div class="progress-label">AZ-900 Complete</div>
+        <div class="progress-bar-wrap"><div class="progress-bar pb-yellow" style="width:80%"></div></div>
+        <div class="progress-pct">80%</div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label">AZ-104 Progress</div>
+        <div class="progress-bar-wrap"><div class="progress-bar pb-cyan" style="width:30%"></div></div>
+        <div class="progress-pct">30%</div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label">IBPS SO IT Syllabus</div>
+        <div class="progress-bar-wrap"><div class="progress-bar pb-green" style="width:15%"></div></div>
+        <div class="progress-pct">15%</div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label">GATE ECE Subjects</div>
+        <div class="progress-bar-wrap"><div class="progress-bar pb-red" style="width:10%"></div></div>
+        <div class="progress-pct">10%</div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label">SenseLife Hardware</div>
+        <div class="progress-bar-wrap"><div class="progress-bar pb-purple" style="width:20%"></div></div>
+        <div class="progress-pct">20%</div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label">Aptitude Baseline</div>
+        <div class="progress-bar-wrap"><div class="progress-bar pb-yellow" style="width:25%"></div></div>
+        <div class="progress-pct">25%</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB: RULES -->
+  <div id="tab-rules" class="tab-content">
+
+    <div class="batman">
+      <h2>🦇 THE BATMAN / JOHN WICK SYSTEM</h2>
+      <p style="color:#999; font-size:13px; margin-bottom:20px;">Both characters share one trait: <strong style="color:var(--accent)">ruthless focus on craft + elimination of everything else.</strong> Batman doesn't try to be the best plumber. John Wick doesn't cook gourmet food. They go deep on one thing until they're elite. That's the model.</p>
+      <div class="batman-grid">
+        <div class="batman-item">
+          <div class="b-title">⚔️ Physical mastery</div>
+          <p>Consistent PPL split. Posture + mobility daily. Target 75kg lean by Month 6. Discipline in sleep = discipline in life.</p>
+        </div>
+        <div class="batman-item">
+          <div class="b-title">🧠 Mental mastery</div>
+          <p>One deep work block = one goal. No multi-tasking during study. Phone in another room during blocks. Every morning = training.</p>
+        </div>
+        <div class="batman-item">
+          <div class="b-title">💰 Financial mastery</div>
+          <p>Current: survive + invest in certs + build SenseLife. Year 2: cloud job ₹8L+ + passive from startup. No crypto FOMO trading.</p>
+        </div>
+        <div class="batman-item">
+          <div class="b-title">🎯 Strategic mastery</div>
+          <p>3 syllabus blocks cover 40+ exams. GATE prep is the highest-leverage exam investment you can make with ECE background.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">The 10 rules of war</div>
+    <div class="rules">
+      <div class="rule-card">
+        <div class="rule-num">01</div>
+        <div class="rule-text">
+          <h4>One target per time block</h4>
+          <p>Each 1-hour block has exactly one goal. Not two. Not "I'll see how it goes." One output.</p>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">02</div>
+        <div class="rule-num">02</div>
+        <div class="rule-text">
+          <h4>GATE is the master exam</h4>
+          <p>One GATE prep covers GATE + ESE + ISRO + DRDO + HAL + BEL + BHEL + 8 more PSUs. Highest ROI exam in your list.</p>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">03</div>
+        <div class="rule-text">
+          <h4>IBPS SO IT is your unfair edge</h4>
+          <p>You already have real-world IT knowledge. Every other candidate is studying it from books. You're living it daily.</p>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">04</div>
+        <div class="rule-text">
+          <h4>Paper trade only until ₹8L income</h4>
+          <p>Trading with insufficient capital while under financial pressure = losses. Learn the system now, deploy money later.</p>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">05</div>
+        <div class="rule-text">
+          <h4>UPSC is a different life, not a parallel track</h4>
+          <p>UPSC IAS requires 5+ hours/day for 3–4 years. Adding it to your list is just adding noise. Revisit at 25 if needed.</p>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">06</div>
+        <div class="rule-text">
+          <h4>Sunday is sacred for SenseLife</h4>
+          <p>Your startup only grows if it gets dedicated time. Startup thinking bleeds into everything. Protect Sunday mornings.</p>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">07</div>
+        <div class="rule-text">
+          <h4>Your 4 AM window is your superpower</h4>
+          <p>99% of India is asleep at 4 AM. That is your competitive moat. Protect it like a weapon.</p>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">08</div>
+        <div class="rule-text">
+          <h4>Review weekly, pivot monthly</h4>
+          <p>Every Sunday: what did I complete? What didn't happen? Why? Adjust. Monthly: is the system still aligned to the goal?</p>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">09</div>
+        <div class="rule-text">
+          <h4>The exhaustion you feel is a signal</h4>
+          <p>Overwhelm means you're trying to hold too much. Drop what's not in the top 3 priorities. Empty the mental RAM.</p>
+        </div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">10</div>
+        <div class="rule-text">
+          <h4>Progress over perfection</h4>
+          <p>A 70% plan executed is worth more than a perfect plan that never starts. Start today. Improve tomorrow.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>RAJ MASTER COMMAND CENTER · BUILT FOR SHOBHARAJ H L · BANGALORE</p>
+    <p class="version">V1.0 · 2025</p>
+  </footer>
+
+</div>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // Animate progress bars on load
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.progress-bar').forEach(bar => {
+      const target = bar.style.width;
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = target; }, 200);
+    });
+  });
+</script>
+</body>
+</html>
